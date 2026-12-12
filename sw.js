@@ -1,17 +1,37 @@
 // Beren'in Çizim Defteri — çevrimdışı önbellek
-const CACHE = 'beren-defter-v5';
-const FILES = ['./', './index.html', './styles.css', './app.js', './lessons.js', './manifest.webmanifest',
-  './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
+const CACHE = 'beren-defter-v6';
+const AUDIO_CACHE = 'beren-audio-v1';
+const FILES = ['./', './index.html', './styles.css', './app.js', './lessons.js', './phrases.js', './manifest.webmanifest',
+  './audio/index.json', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
+
+// Ses dosyalarını arka planda önbelleğe al (biri eksik olsa da kurulum bozulmaz)
+async function cacheAudio() {
+  try {
+    const list = await (await fetch('./audio/index.json', { cache: 'no-store' })).json();
+    const c = await caches.open(AUDIO_CACHE);
+    const have = new Set((await c.keys()).map((r) => new URL(r.url).pathname.split('/').pop()));
+    const want = new Set(list.map((k) => k + '.m4a'));
+    for (const r of await c.keys()) if (!want.has(new URL(r.url).pathname.split('/').pop())) await c.delete(r);
+    for (const f of want) if (!have.has(f)) { try { await c.add('./audio/' + f); } catch {} }
+  } catch {}
+}
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
-    .then(() => self.clients.claim()));
+  e.waitUntil(caches.keys()
+    .then((ks) => Promise.all(ks.filter((k) => k !== CACHE && k !== AUDIO_CACHE).map((k) => caches.delete(k))))
+    .then(() => self.clients.claim())
+    .then(() => cacheAudio()));
 });
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
+  const isAudio = new URL(e.request.url).pathname.includes('/audio/') && e.request.url.endsWith('.m4a');
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then((r) => r || fetch(e.request).then((res) => {
-    const copy = res.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); return res;
+    if (res.ok && res.status === 200) {
+      const copy = res.clone();
+      caches.open(isAudio ? AUDIO_CACHE : CACHE).then((c) => c.put(e.request, copy));
+    }
+    return res;
   })));
 });

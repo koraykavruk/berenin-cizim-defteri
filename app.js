@@ -65,6 +65,7 @@ if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged 
 // Tablette Türkçe ses yoksa yazılı yönergelere güvenmesi için uyar
 let voiceChecked = false;
 function showVoiceNote() {
+  if (audioReady) return;
   if (sessionStorage.getItem('mr_voiceNote') === 'x') return;
   $('#voiceNote').hidden = false;
 }
@@ -77,39 +78,63 @@ function checkVoice() {
 setTimeout(() => { if (!voiceChecked) { pickVoice(); voiceChecked = true; if (!trVoice) showVoiceNote(); } }, 2500);
 checkVoice();
 let speechToken = 0;
-const splitSentences = (t) => (t || '').split(/(?<=[.!?])\s+/).map((x) => x.trim()).filter(Boolean);
+// Önceden kaydedilmiş ses dosyaları (Yelda sesi); yoksa tarayıcının sesine düşülür
+let AUDIO = new Set(), audioReady = false;
+fetch('audio/index.json').then((r) => (r.ok ? r.json() : [])).then((a) => {
+  AUDIO = new Set(a); audioReady = AUDIO.size > 0;
+  if (audioReady) $('#voiceNote').hidden = true;
+}).catch(() => {});
+const player = new Audio();
+player.preload = 'auto';
 function highlightSentence(i) {
   $$('#sayText .sent').forEach((el) => el.classList.toggle('now', +el.dataset.i === i));
 }
 function stopSpeech() {
   speechToken++;
   if ('speechSynthesis' in window) speechSynthesis.cancel();
+  player.onended = player.onerror = null;
+  player.pause();
   $('.mascot')?.classList.remove('talk');
   highlightSentence(-1);
 }
-// Metni cümle cümle, aralarda kısa duraklarla okur ve okunan cümleyi vurgular
+// Metni cümle cümle, aralarda kısa duraklarla okur ve okunan cümleyi vurgular.
+// Önce kayıtlı ses dosyasını çalar; bulunamazsa tarayıcının Türkçe sesini kullanır.
 function speak(text, { highlight = false } = {}) {
   stopSpeech();
-  if (!S.sound || !('speechSynthesis' in window) || !text) return;
+  if (!S.sound || !text) return;
   const tok = speechToken;
   const parts = splitSentences(text);
   let i = 0;
+  const talk = (on) => $('.mascot')?.classList.toggle('talk', on);
+  const done = () => { if (tok !== speechToken) return; talk(false); i++; setTimeout(next, S.paper ? 650 : 400); };
+  const tts = (t) => {
+    if (!('speechSynthesis' in window)) { showVoiceNote(); done(); return; }
+    setTimeout(() => {
+      if (tok !== speechToken) return;
+      const u = new SpeechSynthesisUtterance(t);
+      u.lang = 'tr-TR'; if (trVoice) u.voice = trVoice;
+      u.rate = S.paper ? 0.82 : 0.88; u.pitch = 1.1;
+      u.onstart = () => talk(true);
+      u.onend = done;
+      u.onerror = (ev) => { if (!['interrupted', 'canceled'].includes(ev.error)) showVoiceNote(); done(); };
+      speechSynthesis.speak(u);
+    }, 60);
+  };
   const next = () => {
     if (tok !== speechToken) return;
-    if (i >= parts.length) { $('.mascot')?.classList.remove('talk'); if (highlight) highlightSentence(-1); return; }
+    if (i >= parts.length) { talk(false); if (highlight) highlightSentence(-1); return; }
     if (highlight) highlightSentence(i);
-    const u = new SpeechSynthesisUtterance(parts[i]);
-    u.lang = 'tr-TR'; if (trVoice) u.voice = trVoice;
-    u.rate = S.paper ? 0.82 : 0.88; u.pitch = 1.1;
-    u.onstart = () => $('.mascot')?.classList.add('talk');
-    u.onend = () => { i++; setTimeout(next, S.paper ? 650 : 400); };
-    u.onerror = (ev) => {
-      if (!['interrupted', 'canceled'].includes(ev.error)) showVoiceNote();
-      i++; setTimeout(next, 400);
-    };
-    speechSynthesis.speak(u);
+    const t = parts[i], key = audioKey(t);
+    if (!audioReady || !AUDIO.has(key)) { tts(t); return; }
+    let failed = false;
+    const fail = () => { if (failed || tok !== speechToken) return; failed = true; tts(t); };
+    player.onended = done;
+    player.onerror = fail;
+    player.src = `audio/${key}.m4a`;
+    player.defaultPlaybackRate = player.playbackRate = S.paper ? 0.92 : 1;
+    player.play().then(() => talk(true)).catch(fail);
   };
-  setTimeout(next, 80);
+  next(); // dokunuşla aynı anda başlasın (iPad ses kilidi için)
 }
 function updateSoundBtn() { $('#btnSound').textContent = S.sound ? '🔊' : '🔇'; $('#btnSound').classList.toggle('off', !S.sound); }
 $('#btnSound').onclick = () => {
@@ -341,17 +366,15 @@ function animatePaths(info, marks) {
 /* ---------------- Ders akışı ---------------- */
 function currentText() {
   const L = S.lesson; if (!L) return '';
-  if (S.step < 0) return L.intro + ' İşte bugün çizeceğimiz resim. Ekranda mı çizmek istersin, defterine mi? Aşağıdan birini seç!';
-  if (S.step >= L.steps.length) return S.paper
-    ? 'Harika! Defterindeki resmin bitti! İstersen boya kalemlerinle boyayabilirsin. Bitince Bitir düğmesine bas, resminin fotoğrafını çekelim.'
-    : 'Harika! Resmin bitti! Şimdi istediğin renkleri seç. Kova ile bir yere dokunursan orayı boyar, kalemle de istediğin gibi boyayabilirsin.';
+  if (S.step < 0) return L.intro + ' ' + PHRASES.introEnd;
+  if (S.step >= L.steps.length) return S.paper ? PHRASES.finalPaper : PHRASES.finalScreen;
   return L.steps[S.step].say;
 }
 function stepSentences() {
   const parts = splitSentences(currentText());
   const L = S.lesson;
   if (L && S.step >= 0 && S.step < L.steps.length && (S.paper || S.step === 0))
-    parts.push(S.paper ? 'Kalemini yeşil noktaya koy ve okları takip ederek deftere çiz.' : 'Yeşil noktadan başla, okların yönünde çiz.');
+    parts.push(S.paper ? PHRASES.hintPaper : PHRASES.hintScreen);
   return parts;
 }
 function renderSayText() {
@@ -657,8 +680,7 @@ function celebrate() {
   $('#celebrate').classList.add('show');
   $('#btnCeleSave').hidden = S.paper; $('#btnCeleColor').hidden = S.paper; $('#btnCelePhoto').hidden = !S.paper;
   $('#celeText').textContent = S.paper ? 'Defterindeki resminin fotoğrafını çekip galerine ekleyebilirsin!' : 'Harika bir resim yaptın!';
-  speak(S.paper ? 'Aferin sana! Harika bir resim yaptın! Defterindeki resminin fotoğrafını çekip galerine ekleyebilirsin.'
-                : 'Aferin sana! Harika bir resim yaptın! İstersen galerine kaydedebilirsin.');
+  speak(S.paper ? PHRASES.celePaper : PHRASES.celeScreen);
   confetti();
 }
 $('#btnCeleSave').onclick = async () => { $('#celebrate').classList.remove('show'); await saveDrawing(); };

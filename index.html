@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Beren'in Çizim Defteri</title>
+<meta name="theme-color" content="#7C5CFF">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Beren'in Defteri">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ANA SAYFA -->
+<section id="home" class="screen active">
+  <header class="home-head">
+    <div class="logo">🖍️ <span>Beren'in Çizim Defteri</span></div>
+    <div class="home-actions">
+      <button class="pill" id="btnFree">🎨 Serbest Çizim</button>
+      <button class="pill" id="btnGallery">🖼️ Galerim</button>
+    </div>
+  </header>
+  <p class="home-sub">Bugün ne çizelim? Bir resme dokun!</p>
+  <div id="cards" class="cards"></div>
+</section>
+
+<!-- DERS / ÇİZİM -->
+<section id="lesson" class="screen">
+  <header class="topbar">
+    <button class="icon-btn" id="btnHome" aria-label="Ana sayfa">🏠</button>
+    <div class="title" id="lessonTitle">Balık</div>
+    <button class="icon-btn" id="btnSound" aria-label="Ses">🔊</button>
+    <button class="icon-btn" id="btnPaper" aria-label="Kağıt modu" title="Kağıda çiziyorum">📄</button>
+  </header>
+
+  <div class="lesson-body">
+    <div class="stage" id="stage">
+      <div class="board" id="board">
+        <canvas id="fillCanvas"></canvas>
+        <svg id="guide" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg"></svg>
+        <canvas id="inkCanvas"></canvas>
+        <div class="paper-note" id="paperNote">📄 Kağıdına çiz!<br><small>Ekrandaki çizgiyi kendi kağıdına çiz.</small></div>
+      </div>
+    </div>
+
+    <aside class="panel">
+      <div class="guide-box" id="guideBox">
+        <div class="progress" id="progress"></div>
+        <div class="bubble">
+          <div class="mascot">🦉</div>
+          <p id="sayText"></p>
+        </div>
+        <div class="nav">
+          <button class="nav-btn back" id="btnPrev">◀</button>
+          <button class="nav-btn again" id="btnReplay">🔁 Tekrar</button>
+          <button class="nav-btn next" id="btnNext">İleri ▶</button>
+        </div>
+      </div>
+
+      <div class="tools" id="tools">
+        <div class="tool-row">
+          <button class="tool active" data-tool="pen" aria-label="Kalem">✏️</button>
+          <button class="tool" data-tool="bucket" aria-label="Boya kovası">🪣</button>
+          <button class="tool" data-tool="eraser" aria-label="Silgi">🧽</button>
+          <span class="sep"></span>
+          <button class="tool size" data-size="3"><i style="width:8px;height:8px"></i></button>
+          <button class="tool size active" data-size="6"><i style="width:14px;height:14px"></i></button>
+          <button class="tool size" data-size="14"><i style="width:24px;height:24px"></i></button>
+        </div>
+        <div class="colors" id="colors"></div>
+        <div class="tool-row">
+          <button class="tool wide" id="btnUndo">↩️ Geri</button>
+          <button class="tool wide" id="btnClear">🗑️ Sil</button>
+          <button class="tool wide" id="btnGuideToggle">👁️ Rehber</button>
+          <button class="tool wide save" id="btnSave">💾 Kaydet</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- GALERİ -->
+<section id="gallery" class="screen">
+  <header class="topbar">
+    <button class="icon-btn" id="btnGalleryHome" aria-label="Ana sayfa">🏠</button>
+    <div class="title">🖼️ Galerim</div>
+    <span style="width:56px"></span>
+  </header>
+  <div id="galleryGrid" class="gallery-grid"></div>
+  <p id="galleryEmpty" class="empty">Henüz kaydedilmiş resim yok.<br>Bir resim çizip 💾 Kaydet'e bas!</p>
+</section>
+
+<!-- BÜYÜK GÖRÜNTÜ -->
+<div id="viewer" class="overlay">
+  <img id="viewerImg" alt="">
+  <div class="viewer-actions">
+    <button class="pill" id="btnViewerClose">✖ Kapat</button>
+    <a class="pill" id="btnViewerDownload" download="beren-cizim.jpg">⬇️ İndir</a>
+    <button class="pill danger" id="btnViewerDelete">🗑️ Sil</button>
+  </div>
+</div>
+
+<!-- TEBRİK -->
+<div id="celebrate" class="overlay">
+  <div class="cele-card">
+    <div class="stars">⭐⭐⭐</div>
+    <h2>Aferin sana!</h2>
+    <p>Harika bir resim yaptın!</p>
+    <div class="cele-actions">
+      <button class="pill big" id="btnCeleSave">💾 Galeriye kaydet</button>
+      <button class="pill big" id="btnCeleColor">🎨 Boyamaya devam</button>
+      <button class="pill big" id="btnCeleHome">🏠 Başka resim</button>
+    </div>
+  </div>
+</div>
+
+<!-- ONAY -->
+<div id="confirm" class="overlay">
+  <div class="cele-card">
+    <h2 id="confirmText">Emin misin?</h2>
+    <div class="cele-actions row">
+      <button class="pill big" id="btnConfirmNo">Hayır</button>
+      <button class="pill big danger" id="btnConfirmYes">Evet</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<canvas id="confetti"></canvas>
+
+<script src="lessons.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

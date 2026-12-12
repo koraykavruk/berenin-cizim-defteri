@@ -1,5 +1,5 @@
 // Beren'in Çizim Defteri — çevrimdışı önbellek
-const CACHE = 'beren-defter-v8';
+const CACHE = 'beren-defter-v9';
 const AUDIO_CACHE = 'beren-audio-v1';
 const FILES = ['./', './index.html', './styles.css', './app.js', './lessons.js', './phrases.js', './manifest.webmanifest',
   './audio/index.json', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
@@ -12,11 +12,11 @@ async function cacheAudio() {
     const have = new Set((await c.keys()).map((r) => new URL(r.url).pathname.split('/').pop()));
     const want = new Set(list.map((k) => k + '.m4a'));
     for (const r of await c.keys()) if (!want.has(new URL(r.url).pathname.split('/').pop())) await c.delete(r);
-    for (const f of want) if (!have.has(f)) { try { await c.add('./audio/' + f); } catch {} }
+    for (const f of want) if (!have.has(f)) { try { await c.add(new Request('./audio/' + f, { cache: 'reload' })); } catch {} }
   } catch {}
 }
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys()

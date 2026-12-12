@@ -44,18 +44,27 @@
         <canvas id="fillCanvas"></canvas>
         <svg id="guide" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg"></svg>
         <canvas id="inkCanvas"></canvas>
-        <div class="paper-note" id="paperNote">📄 Kağıdına çiz!<br><small>Ekrandaki çizgiyi kendi kağıdına çiz.</small></div>
       </div>
     </div>
 
     <aside class="panel">
       <div class="guide-box" id="guideBox">
         <div class="progress" id="progress"></div>
+        <div class="headline" id="headline"></div>
+        <div class="voice-note" id="voiceNote" hidden>
+          <button class="vn-close" id="btnVoiceNoteClose" aria-label="Kapat">✖</button>
+          <b>🔇 Bu tablette Türkçe ses bulunamadı.</b> Yönergeleri birlikte okuyabilirsiniz.
+          <small>Ses eklemek için: Android → Ayarlar › Metin okuma › Türkçe ses verisi. iPad → Ayarlar › Erişilebilirlik › Seslendirilen İçerik › Sesler › Türkçe.</small>
+        </div>
         <div class="bubble">
           <div class="mascot">🦉</div>
           <p id="sayText"></p>
         </div>
         <ul class="tips" id="tips"></ul>
+        <div class="mode-pick" id="modePick">
+          <button class="mode-btn m-screen" id="btnModeScreen"><span>✏️</span>Ekranda çiz</button>
+          <button class="mode-btn m-paper" id="btnModePaper"><span>📄</span>Deftere çiz</button>
+        </div>
         <div class="nav">
           <button class="nav-btn back" id="btnPrev">◀</button>
           <button class="nav-btn again" id="btnReplay">🔁 Tekrar</button>
@@ -111,8 +120,9 @@
   <div class="cele-card">
     <div class="stars">⭐⭐⭐</div>
     <h2>Aferin sana!</h2>
-    <p>Harika bir resim yaptın!</p>
+    <p id="celeText">Harika bir resim yaptın!</p>
     <div class="cele-actions">
+      <button class="pill big" id="btnCelePhoto">📷 Resminin fotoğrafını çek</button>
       <button class="pill big" id="btnCeleSave">💾 Galeriye kaydet</button>
       <button class="pill big" id="btnCeleColor">🎨 Boyamaya devam</button>
       <button class="pill big" id="btnCeleHome">🏠 Başka resim</button>
@@ -131,6 +141,7 @@
   </div>
 </div>
 
+<input type="file" id="photoInput" accept="image/*" capture="environment" hidden>
 <div id="toast" class="toast"></div>
 <canvas id="confetti"></canvas>
 

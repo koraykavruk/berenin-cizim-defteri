@@ -44,9 +44,6 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 .board canvas,.board svg{position:absolute;inset:0;width:100%;height:100%}
 #guide{pointer-events:none}
 #inkCanvas{touch-action:none}
-.paper-note{position:absolute;left:12px;top:12px;background:#FFF0B3;border-radius:14px;padding:8px 12px;font-weight:800;font-size:18px;display:none;pointer-events:none}
-.paper-note small{font-weight:600;font-size:13px}
-.paper .paper-note{display:block}
 .paper #inkCanvas,.paper #fillCanvas{display:none}
 
 .panel{width:360px;display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto}
@@ -60,7 +57,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 .mascot.talk{animation:talk .35s ease-in-out infinite alternate}
 @keyframes bob{50%{transform:translateY(-5px)}}
 @keyframes talk{to{transform:rotate(-6deg) scale(1.06)}}
-#sayText{margin:0;font-size:21px;line-height:1.45;font-weight:650;flex:1;min-height:4.5em}
+#sayText{margin:0;font-size:17px;line-height:1.45;font-weight:600;color:#4a4366;flex:1}
 .nav{display:flex;gap:8px}
 .nav-btn{flex:1;height:62px;border-radius:18px;font-size:22px;font-weight:800;background:#F1ECFF;border:3px solid #D9CEFF;box-shadow:0 4px 0 #D9CEFF}
 .nav-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #D9CEFF}
@@ -89,8 +86,12 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
   .panel{width:auto;flex-direction:row;overflow:visible}
   .guide-box{flex:1.15;min-width:0}
   .tools{flex:1;min-width:0}
-  #sayText{font-size:19px;min-height:4.2em}
-  .guide-box{max-height:46dvh;overflow-y:auto}
+  #sayText{font-size:16px}
+  .headline span{font-size:25px}
+  .guide-box{max-height:48dvh;overflow-y:auto;flex:1.5}
+  .nav,.mode-pick{position:sticky;bottom:-14px;background:#fff;padding:6px 0 14px;margin-bottom:-14px;z-index:1}
+  .voice-note small{display:none}
+  .tips li{font-size:14px}
   .tips li{font-size:14.5px;padding:5px 9px}
 }
 @media (max-width:620px){
@@ -127,3 +128,26 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 .tips .num{flex:none;width:24px;height:24px;border-radius:50%;background:#16A34A;color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center}
 .tips .num.dot{background:#FF7A45;font-size:10px}
 .tips .num.wide{width:auto;padding:0 7px;border-radius:12px}
+
+/* Büyük tek cümlelik yönerge */
+.headline{display:flex;flex-direction:column;gap:2px}
+.headline small{font-size:15px;font-weight:800;color:#FF7A45;letter-spacing:.3px;text-transform:uppercase}
+.headline span{font-size:28px;font-weight:850;line-height:1.18;color:var(--ink)}
+.paper-mode .headline span{font-size:32px}
+[hidden]{display:none !important}
+/* Mod seçimi */
+.mode-pick{display:flex;gap:10px}
+.mode-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 8px;border-radius:20px;font-size:21px;font-weight:850;border:3px solid;animation:pulse 1.6s ease-in-out infinite}
+.mode-btn span{font-size:40px;line-height:1}
+.mode-btn.m-screen{background:#F1ECFF;border-color:#B9A8FF;box-shadow:0 5px 0 #B9A8FF}
+.mode-btn.m-paper{background:#FFF0B3;border-color:#F3CF52;box-shadow:0 5px 0 #F3CF52;animation-delay:.8s}
+.mode-btn:active{transform:translateY(4px);box-shadow:none}
+/* Deftere çizim: sadece rehber + adım düğmeleri */
+.paper-mode .tools{display:none}
+.paper-mode .panel{width:380px}
+@media (orientation:portrait), (max-width:820px){ .paper-mode .panel{width:auto} }
+/* Ses uyarısı */
+.voice-note{position:relative;background:#FFF4E5;border:2px solid #FFD7A8;border-radius:14px;padding:10px 34px 10px 12px;font-size:15px;line-height:1.35}
+.voice-note small{display:block;margin-top:4px;color:var(--muted);font-size:12.5px}
+.vn-close{position:absolute;right:6px;top:6px;width:26px;height:26px;border-radius:50%;background:#fff;font-size:12px}
+.at-intro .tools{display:none}

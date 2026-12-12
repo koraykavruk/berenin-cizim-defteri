@@ -61,7 +61,21 @@ function pickVoice() {
   const vs = speechSynthesis.getVoices().filter((v) => v.lang && v.lang.toLowerCase().replace('_', '-').startsWith('tr'));
   trVoice = vs.find((v) => /enhanced|premium|natural|yelda|neural/i.test(v.name)) || vs[0] || null;
 }
-if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = () => { pickVoice(); checkVoice(); }; }
+// Tablette Türkçe ses yoksa yazılı yönergelere güvenmesi için uyar
+let voiceChecked = false;
+function showVoiceNote() {
+  if (sessionStorage.getItem('mr_voiceNote') === 'x') return;
+  $('#voiceNote').hidden = false;
+}
+function checkVoice() {
+  if (!('speechSynthesis' in window)) { voiceChecked = true; showVoiceNote(); return; }
+  if (!speechSynthesis.getVoices().length) return;
+  voiceChecked = true;
+  if (!trVoice) showVoiceNote();
+}
+setTimeout(() => { if (!voiceChecked) { pickVoice(); voiceChecked = true; if (!trVoice) showVoiceNote(); } }, 2500);
+checkVoice();
 let speechToken = 0;
 const splitSentences = (t) => (t || '').split(/(?<=[.!?])\s+/).map((x) => x.trim()).filter(Boolean);
 function highlightSentence(i) {
@@ -88,7 +102,11 @@ function speak(text, { highlight = false } = {}) {
     u.lang = 'tr-TR'; if (trVoice) u.voice = trVoice;
     u.rate = S.paper ? 0.82 : 0.88; u.pitch = 1.1;
     u.onstart = () => $('.mascot')?.classList.add('talk');
-    u.onend = u.onerror = () => { i++; setTimeout(next, S.paper ? 650 : 400); };
+    u.onend = () => { i++; setTimeout(next, S.paper ? 650 : 400); };
+    u.onerror = (ev) => {
+      if (!['interrupted', 'canceled'].includes(ev.error)) showVoiceNote();
+      i++; setTimeout(next, 400);
+    };
     speechSynthesis.speak(u);
   };
   setTimeout(next, 80);
@@ -323,8 +341,10 @@ function animatePaths(info, marks) {
 /* ---------------- Ders akışı ---------------- */
 function currentText() {
   const L = S.lesson; if (!L) return '';
-  if (S.step < 0) return L.intro + ' İşte bugün çizeceğimiz resim. Hazır olunca İleri düğmesine bas!';
-  if (S.step >= L.steps.length) return 'Harika! Resmin bitti! Şimdi istediğin renkleri seç. Kova ile bir yere dokunursan orayı boyar, kalemle de istediğin gibi boyayabilirsin.';
+  if (S.step < 0) return L.intro + ' İşte bugün çizeceğimiz resim. Ekranda mı çizmek istersin, defterine mi? Aşağıdan birini seç!';
+  if (S.step >= L.steps.length) return S.paper
+    ? 'Harika! Defterindeki resmin bitti! İstersen boya kalemlerinle boyayabilirsin. Bitince Bitir düğmesine bas, resminin fotoğrafını çekelim.'
+    : 'Harika! Resmin bitti! Şimdi istediğin renkleri seç. Kova ile bir yere dokunursan orayı boyar, kalemle de istediğin gibi boyayabilirsin.';
   return L.steps[S.step].say;
 }
 function stepSentences() {
@@ -336,15 +356,26 @@ function stepSentences() {
 }
 function renderSayText() {
   const L = S.lesson, n = L.steps.length;
-  const label = S.step < 0 ? '' : S.step >= n ? '🎨 ' : `Adım ${S.step + 1}/${n}: `;
-  $('#sayText').innerHTML = (label ? `<b>${label}</b>` : '') +
-    stepSentences().map((t, i) => `<span class="sent" data-i="${i}">${t}</span>`).join(' ');
+  let small, big;
+  if (S.step < 0) { small = 'Bugün çiziyoruz'; big = L.name; }
+  else if (S.step >= n) { small = 'Resmin bitti!'; big = S.paper ? 'İstersen boya kalemleriyle boya.' : 'Şimdi boyama zamanı!'; }
+  else { small = `Adım ${S.step + 1} / ${n}`; big = L.steps[S.step].t; }
+  $('#headline').innerHTML = `<small>${small}</small><span>${big}</span>`;
+  $('#sayText').innerHTML = stepSentences().map((t, i) => `<span class="sent" data-i="${i}">${t}</span>`).join(' ');
 }
 function speakStep() { speak(stepSentences().join(' '), { highlight: true }); }
+function setPaper(v) {
+  S.paper = v;
+  board.classList.toggle('paper', v);
+  $('#lesson').classList.toggle('paper-mode', v);
+  $('#btnPaper').classList.toggle('on', v);
+  $('#btnPaper').textContent = v ? '📄' : '✏️';
+  $('#btnPaper').title = v ? 'Deftere çiziyorum' : 'Ekranda çiziyorum';
+  requestAnimationFrame(layout);
+}
 function openLesson(L) {
-  S.lesson = L; S.paper = false; S.guideOn = true;
-  board.classList.remove('paper'); $('#btnPaper').classList.remove('on');
-  $('#tools').style.display = '';
+  S.lesson = L; S.guideOn = true;
+  setPaper(false);
   $('#lessonTitle').textContent = L ? L.name : '🎨 Serbest Çizim';
   $('#guideBox').style.display = L ? '' : 'none';
   $('#btnPaper').style.visibility = L ? '' : 'hidden';
@@ -353,7 +384,8 @@ function openLesson(L) {
   layout();
   clearAll(false);
   selectTool('pen');
-  if (L) goStep(-1); else { guide.innerHTML = ''; stopSpeech(); }
+  $('#lesson').classList.remove('at-intro');
+  if (L) goStep(-1); else { guide.innerHTML = ''; stopSpeech(); $('#btnPaper').style.visibility = 'hidden'; }
 }
 function goStep(s) {
   const L = S.lesson; const n = L.steps.length;
@@ -364,6 +396,10 @@ function goStep(s) {
   $('#progress').innerHTML = dots;
   renderSayText();
   $('#btnPrev').disabled = S.step < 0;
+  $('#modePick').hidden = S.step >= 0;
+  $('#lesson').classList.toggle('at-intro', S.step < 0);
+  $('.nav').hidden = S.step < 0;
+  $('#btnPaper').style.visibility = S.step < 0 ? 'hidden' : '';
   const nb = $('#btnNext');
   nb.textContent = S.step < 0 ? 'Başla ▶' : S.step === n - 1 ? 'Bitti ▶' : S.step >= n ? '🎉 Bitir' : 'İleri ▶';
   nb.classList.toggle('pulse', S.step < 0 || S.step >= n);
@@ -381,14 +417,13 @@ $('#btnReplay').onclick = () => { renderGuide(true); speakStep(); };
 $('#btnHome').onclick = () => { renderHome(); show('home'); };
 
 $('#btnPaper').onclick = () => {
-  S.paper = !S.paper;
-  board.classList.toggle('paper', S.paper);
-  $('#btnPaper').classList.toggle('on', S.paper);
-  $('#tools').style.display = S.paper ? 'none' : '';
-  toast(S.paper ? '📄 Kağıt modu: kendi kağıdına çiz!' : '✏️ Ekranda çizim modu');
-  requestAnimationFrame(layout);
-  if (S.lesson) { renderSayText(); renderGuide(true); speakStep(); }
+  setPaper(!S.paper);
+  toast(S.paper ? '📄 Deftere çizim: ekrandaki çizgiyi defterine çiz!' : '✏️ Ekranda çizim');
+  if (S.lesson) goStep(S.step);
 };
+$('#btnModeScreen').onclick = () => { setPaper(false); goStep(0); };
+$('#btnModePaper').onclick = () => { setPaper(true); goStep(0); };
+$('#btnVoiceNoteClose').onclick = () => { $('#voiceNote').hidden = true; sessionStorage.setItem('mr_voiceNote', 'x'); };
 $('#btnGuideToggle').onclick = () => {
   S.guideOn = !S.guideOn; guide.style.opacity = S.guideOn ? 1 : 0; guideCache = null;
   $('#btnGuideToggle').textContent = S.guideOn ? '👁️ Rehber' : '🙈 Rehber';
@@ -620,11 +655,34 @@ $('#btnGalleryHome').onclick = () => { renderHome(); show('home'); };
 function celebrate() {
   const done = store.get('done', {}); done[S.lesson.id] = (done[S.lesson.id] || 0) + 1; store.set('done', done);
   $('#celebrate').classList.add('show');
-  speak('Aferin sana! Harika bir resim yaptın! İstersen galerine kaydedebilirsin.');
+  $('#btnCeleSave').hidden = S.paper; $('#btnCeleColor').hidden = S.paper; $('#btnCelePhoto').hidden = !S.paper;
+  $('#celeText').textContent = S.paper ? 'Defterindeki resminin fotoğrafını çekip galerine ekleyebilirsin!' : 'Harika bir resim yaptın!';
+  speak(S.paper ? 'Aferin sana! Harika bir resim yaptın! Defterindeki resminin fotoğrafını çekip galerine ekleyebilirsin.'
+                : 'Aferin sana! Harika bir resim yaptın! İstersen galerine kaydedebilirsin.');
   confetti();
 }
 $('#btnCeleSave').onclick = async () => { $('#celebrate').classList.remove('show'); await saveDrawing(); };
 $('#btnCeleColor').onclick = () => $('#celebrate').classList.remove('show');
+$('#btnCelePhoto').onclick = () => $('#photoInput').click();
+$('#photoInput').onchange = async (e) => {
+  const f = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  try {
+    const url = URL.createObjectURL(f);
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    // ortadan kare kırp, 900 piksele küçült
+    const side = Math.min(img.naturalWidth, img.naturalHeight), px = Math.min(900, side);
+    const c = document.createElement('canvas'); c.width = c.height = px;
+    c.getContext('2d').drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, px, px);
+    URL.revokeObjectURL(url);
+    const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.85));
+    await dbDo('readwrite', (st) => st.add({ blob, name: (S.lesson ? S.lesson.name : 'Defter') + ' (defter)', date: Date.now(), paper: true }));
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+    $('#celebrate').classList.remove('show');
+    toast('📷 Defterindeki resim galerine eklendi!');
+  } catch { toast('Fotoğraf eklenemedi 😕'); }
+};
 $('#btnCeleHome').onclick = () => { $('#celebrate').classList.remove('show'); renderHome(); show('home'); };
 
 function confetti() {

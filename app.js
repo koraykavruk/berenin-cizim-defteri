@@ -800,5 +800,7 @@ renderHome();
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});
+  // Sesleri arka planda önbelleğe aldır (uygulamanın açılmasını bekletmez)
+  navigator.serviceWorker.ready.then((r) => setTimeout(() => r.active && r.active.postMessage('cache-audio'), 1500)).catch(() => {});
 }
 })();

@@ -1,5 +1,5 @@
 // Beren'in Çizim Defteri — çevrimdışı önbellek
-const CACHE = 'beren-defter-v3';
+const CACHE = 'beren-defter-v4';
 const FILES = ['./', './index.html', './styles.css', './app.js', './lessons.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', (e) => {

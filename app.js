@@ -62,26 +62,41 @@ function pickVoice() {
   trVoice = vs.find((v) => /enhanced|premium|natural|yelda|neural/i.test(v.name)) || vs[0] || null;
 }
 if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+let speechToken = 0;
+const splitSentences = (t) => (t || '').split(/(?<=[.!?])\s+/).map((x) => x.trim()).filter(Boolean);
+function highlightSentence(i) {
+  $$('#sayText .sent').forEach((el) => el.classList.toggle('now', +el.dataset.i === i));
+}
 function stopSpeech() {
+  speechToken++;
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   $('.mascot')?.classList.remove('talk');
+  highlightSentence(-1);
 }
-function speak(text) {
+// Metni cümle cümle, aralarda kısa duraklarla okur ve okunan cümleyi vurgular
+function speak(text, { highlight = false } = {}) {
   stopSpeech();
   if (!S.sound || !('speechSynthesis' in window) || !text) return;
-  setTimeout(() => {
-    const u = new SpeechSynthesisUtterance(text);
+  const tok = speechToken;
+  const parts = splitSentences(text);
+  let i = 0;
+  const next = () => {
+    if (tok !== speechToken) return;
+    if (i >= parts.length) { $('.mascot')?.classList.remove('talk'); if (highlight) highlightSentence(-1); return; }
+    if (highlight) highlightSentence(i);
+    const u = new SpeechSynthesisUtterance(parts[i]);
     u.lang = 'tr-TR'; if (trVoice) u.voice = trVoice;
-    u.rate = 0.9; u.pitch = 1.1;
+    u.rate = S.paper ? 0.82 : 0.88; u.pitch = 1.1;
     u.onstart = () => $('.mascot')?.classList.add('talk');
-    u.onend = u.onerror = () => $('.mascot')?.classList.remove('talk');
+    u.onend = u.onerror = () => { i++; setTimeout(next, S.paper ? 650 : 400); };
     speechSynthesis.speak(u);
-  }, 80);
+  };
+  setTimeout(next, 80);
 }
 function updateSoundBtn() { $('#btnSound').textContent = S.sound ? '🔊' : '🔇'; $('#btnSound').classList.toggle('off', !S.sound); }
 $('#btnSound').onclick = () => {
   S.sound = !S.sound; store.set('sound', S.sound); updateSoundBtn();
-  if (S.sound) speak(currentText()); else stopSpeech();
+  if (S.sound) speakStep(); else stopSpeech();
 };
 
 /* ---------------- Tahta yerleşimi ---------------- */
@@ -134,6 +149,7 @@ function renderGuide(animate = true) {
   const n = L.steps.length;
   const add = (p, kind) => { const el = mkPath(p, kind); styled(el, kind, p); guide.appendChild(el); return el; };
 
+  $('#tips').innerHTML = '';
   if (S.step < 0) { pathsOf(L).forEach((p) => add(p, 'preview')); return; }
   if (S.step >= n) { pathsOf(L).forEach((p) => add(p, 'final')); return; }
 
@@ -145,25 +161,142 @@ function renderGuide(animate = true) {
     if (p.fill) cur.push(add(p, 'cur'));
     else p.d.split(/(?=M)/).filter((s) => s.trim()).forEach((d) => cur.push(add({ d }, 'cur')));
   });
-  if (animate) animatePaths(cur);
+  const info = cur.map(strokeInfo);
+  // konumları sayfaya göre değil, şu ana kadarki çizime göre söyle
+  let box = null;
+  guide.querySelectorAll('path').forEach((el) => {
+    const b = el.getBBox();
+    box = box ? { x1: Math.min(box.x1, b.x), y1: Math.min(box.y1, b.y), x2: Math.max(box.x2, b.x + b.width), y2: Math.max(box.y2, b.y + b.height) }
+              : { x1: b.x, y1: b.y, x2: b.x + b.width, y2: b.y + b.height };
+  });
+  info.box = box;
+  const marks = document.createElementNS(SVGNS, 'g');
+  guide.appendChild(marks);
+  const numbered = info.filter((s) => !s.hasFill).length <= 4;
+  drawStartMarks(info, marks, numbered);
+  renderTips(info, numbered);
+  if (animate) animatePaths(info, marks);
+  else info.forEach((s) => s.arrows && (s.arrows.style.opacity = 1));
 }
-function animatePaths(els) {
+
+/* Bir çizginin başlangıcı, yönü ve şekli */
+function strokeInfo(el, idx) {
+  const len = el.getTotalLength();
+  const hasFill = el.getAttribute('fill') !== 'none';
+  const a = el.getPointAtLength(0);
+  const b = el.getPointAtLength(Math.min(14, len * 0.2));
+  const end = el.getPointAtLength(len);
+  const chord = Math.hypot(end.x - a.x, end.y - a.y);
+  return {
+    el, idx, len, hasFill, start: a,
+    angle: Math.atan2(b.y - a.y, b.x - a.x),
+    closed: len > 40 && chord < 8,
+    straight: len > 0 && chord / len > 0.97,
+  };
+}
+const START_GREEN = '#16A34A';
+function drawStartMarks(info, g, numbered) {
+  const placed = [];
+  let num = 0;
+  info.forEach((s) => {
+    if (s.hasFill) return;
+    num++;
+    // aynı noktadan başlayan çizgiler üst üste binmesin
+    let p = s.start;
+    if (placed.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < 16)) p = s.el.getPointAtLength(Math.min(22, s.len * 0.5));
+    placed.push(p);
+    const m = document.createElementNS(SVGNS, 'g');
+    m.setAttribute('transform', `translate(${p.x} ${p.y})`);
+    m.innerHTML =
+      `<circle r="9" fill="${START_GREEN}" opacity=".35"><animate attributeName="r" values="8;15;8" dur="1.4s" repeatCount="indefinite"/>` +
+      `<animate attributeName="opacity" values=".45;0;.45" dur="1.4s" repeatCount="indefinite"/></circle>` +
+      `<circle r="${numbered ? 8.5 : 6}" fill="${START_GREEN}" stroke="#fff" stroke-width="2.2"/>` +
+      (numbered ? `<text y="3.9" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" font-family="system-ui,sans-serif">${num}</text>` : '');
+    g.appendChild(m);
+    s.mark = m;
+    // yön okları (çizgi çizildikten sonra belirir)
+    const ag = document.createElementNS(SVGNS, 'g');
+    ag.style.opacity = 0; ag.style.transition = 'opacity .35s';
+    const fr = s.len < 70 ? [0.62] : s.len < 260 ? [0.5] : s.closed ? [0.25, 0.5, 0.75] : [0.36, 0.7];
+    fr.forEach((f) => {
+      const L1 = s.len * f;
+      const p1 = s.el.getPointAtLength(Math.max(0, L1 - 3)), p2 = s.el.getPointAtLength(Math.min(s.len, L1 + 3));
+      const ang = Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180 / Math.PI;
+      const pt = s.el.getPointAtLength(L1);
+      const ar = document.createElementNS(SVGNS, 'path');
+      ar.setAttribute('d', 'M -7 -7 L 2 0 L -7 7');
+      ar.setAttribute('fill', 'none'); ar.setAttribute('stroke', '#7C2D12');
+      ar.setAttribute('stroke-width', '3.4'); ar.setAttribute('stroke-linecap', 'round'); ar.setAttribute('stroke-linejoin', 'round');
+      ar.setAttribute('transform', `translate(${pt.x} ${pt.y}) rotate(${ang})`);
+      ag.appendChild(ar);
+    });
+    g.insertBefore(ag, g.firstChild);
+    s.arrows = ag;
+  });
+}
+function whereWord(p, box) {
+  box = box || { x1: 0, y1: 0, x2: 400, y2: 400 };
+  const w = Math.max(60, box.x2 - box.x1), hh = Math.max(60, box.y2 - box.y1);
+  const cx = (box.x1 + box.x2) / 2, cy = (box.y1 + box.y2) / 2;
+  const rx = (p.x - cx) / w, ry = (p.y - cy) / hh;
+  const h = rx < -0.17 ? 0 : rx > 0.17 ? 2 : 1, v = ry < -0.17 ? 0 : ry > 0.17 ? 2 : 1;
+  return [['sol üstten', 'yukarıdan', 'sağ üstten'], ['soldan', 'ortadan', 'sağdan'], ['sol alttan', 'aşağıdan', 'sağ alttan']][v][h];
+}
+function dirWord(rad) {
+  const k = ((Math.round(rad / (Math.PI / 4)) % 8) + 8) % 8;
+  return ['sağa', 'sağa ve aşağıya', 'aşağıya', 'sola ve aşağıya', 'sola', 'sola ve yukarıya', 'yukarıya', 'sağa ve yukarıya'][k];
+}
+function tipFor(s, box) {
+  let t = `${whereWord(s.start, box)} başla, ${dirWord(s.angle)} doğru ${s.straight ? 'düz bir çizgi çek' : 'çiz'}`;
+  if (s.closed) t += ', dönüp başladığın yere gel';
+  return t.charAt(0).toLocaleUpperCase('tr') + t.slice(1) + '.';
+}
+function renderTips(info, numbered) {
+  const lines = info.filter((s) => !s.hasFill);
+  const dots = info.length - lines.length;
+  let html = '';
+  if (numbered) {
+    // aynı tarifi olan ardışık çizgileri birleştir: "1–2"
+    const groups = [];
+    lines.forEach((s, i) => {
+      const t = tipFor(s, info.box), g = groups[groups.length - 1];
+      if (g && g.t === t) g.to = i + 1; else groups.push({ t, from: i + 1, to: i + 1 });
+    });
+    groups.slice(0, 4).forEach((g) => {
+      const lbl = g.from === g.to ? g.from : `${g.from}–${g.to}`;
+      html += `<li><b class="num${g.from === g.to ? '' : ' wide'}">${lbl}</b><span>${g.t}</span></li>`;
+    });
+    if (groups.length > 4) html += `<li><b class="num">…</b><span>Diğer çizgileri de sırayla, yeşil noktalardan başlayarak çiz.</span></li>`;
+  } else if (lines.length) {
+    html += `<li><b class="num">✓</b><span>Her çizgiye yeşil noktadan başla, okların gösterdiği yöne doğru çiz.</span></li>`;
+  }
+  if (dots) html += `<li><b class="num dot">●</b><span>${dots > 1 ? 'Noktaları koy ve içlerini doldur.' : 'Noktayı koy ve içini doldur.'}</span></li>`;
+  $('#tips').innerHTML = html;
+}
+
+function animatePaths(info, marks) {
   const token = ++animToken;
-  const items = els.map((el) => {
-    const len = el.getTotalLength();
+  const items = info.map((s) => {
+    const { el, len, hasFill } = s;
     el.style.strokeDasharray = `${len} ${len}`;
     el.style.strokeDashoffset = len;
-    const hasFill = el.getAttribute('fill') !== 'none';
     if (hasFill) el.style.fillOpacity = 0;
-    return { el, len, hasFill };
+    if (s.arrows) s.arrows.style.opacity = 0;
+    return s;
   });
   const pen = document.createElementNS(SVGNS, 'g');
   pen.innerHTML = `<circle r="11" fill="${ACCENT}" opacity=".25"/><circle r="6" fill="${ACCENT}" stroke="#fff" stroke-width="2.5"/>`;
   guide.appendChild(pen);
+  pen.setAttribute('transform', `translate(${items[0]?.start.x || 0} ${items[0]?.start.y || 0})`);
   let i = 0;
   const next = () => {
     if (token !== animToken) return;
-    if (i >= items.length) { pen.remove(); return; }
+    if (i >= items.length) {
+      pen.remove();
+      // Kağıt modunda animasyon kendini tekrarlar; çocuk deftere bakıp dönünce yine görsün
+      if (S.paper) setTimeout(() => { if (token === animToken && S.paper) renderGuide(true); }, 3000);
+      return;
+    }
     const it = items[i];
     const dur = Math.max(500, Math.min(3200, (it.len / 170) * 1000));
     const t0 = performance.now();
@@ -177,6 +310,7 @@ function animatePaths(els) {
       if (k < 1) requestAnimationFrame(frame);
       else {
         it.el.style.strokeDasharray = 'none';
+        if (it.arrows) it.arrows.style.opacity = 1;
         if (it.hasFill) { it.el.style.transition = 'fill-opacity .4s'; it.el.style.fillOpacity = 1; }
         i++; setTimeout(next, 280);
       }
@@ -193,6 +327,20 @@ function currentText() {
   if (S.step >= L.steps.length) return 'Harika! Resmin bitti! Şimdi istediğin renkleri seç. Kova ile bir yere dokunursan orayı boyar, kalemle de istediğin gibi boyayabilirsin.';
   return L.steps[S.step].say;
 }
+function stepSentences() {
+  const parts = splitSentences(currentText());
+  const L = S.lesson;
+  if (L && S.step >= 0 && S.step < L.steps.length && (S.paper || S.step === 0))
+    parts.push(S.paper ? 'Kalemini yeşil noktaya koy ve okları takip ederek deftere çiz.' : 'Yeşil noktadan başla, okların yönünde çiz.');
+  return parts;
+}
+function renderSayText() {
+  const L = S.lesson, n = L.steps.length;
+  const label = S.step < 0 ? '' : S.step >= n ? '🎨 ' : `Adım ${S.step + 1}/${n}: `;
+  $('#sayText').innerHTML = (label ? `<b>${label}</b>` : '') +
+    stepSentences().map((t, i) => `<span class="sent" data-i="${i}">${t}</span>`).join(' ');
+}
+function speakStep() { speak(stepSentences().join(' '), { highlight: true }); }
 function openLesson(L) {
   S.lesson = L; S.paper = false; S.guideOn = true;
   board.classList.remove('paper'); $('#btnPaper').classList.remove('on');
@@ -214,16 +362,14 @@ function goStep(s) {
   let dots = '';
   for (let i = 0; i < n; i++) dots += `<i class="${i < S.step ? 'done' : i === S.step ? 'cur' : ''}"></i>`;
   $('#progress').innerHTML = dots;
-  const txt = currentText();
-  const label = S.step < 0 ? '' : S.step >= n ? '🎨 ' : `Adım ${S.step + 1}/${n}: `;
-  $('#sayText').innerHTML = (label ? `<b>${label}</b>` : '') + txt;
+  renderSayText();
   $('#btnPrev').disabled = S.step < 0;
   const nb = $('#btnNext');
   nb.textContent = S.step < 0 ? 'Başla ▶' : S.step === n - 1 ? 'Bitti ▶' : S.step >= n ? '🎉 Bitir' : 'İleri ▶';
   nb.classList.toggle('pulse', S.step < 0 || S.step >= n);
   if (S.step >= n && !S.paper) selectTool('bucket');
   renderGuide(true);
-  speak(txt);
+  speakStep();
 }
 $('#btnNext').onclick = () => {
   const n = S.lesson.steps.length;
@@ -231,7 +377,7 @@ $('#btnNext').onclick = () => {
   goStep(S.step + 1);
 };
 $('#btnPrev').onclick = () => goStep(S.step - 1);
-$('#btnReplay').onclick = () => { renderGuide(true); speak(currentText()); };
+$('#btnReplay').onclick = () => { renderGuide(true); speakStep(); };
 $('#btnHome').onclick = () => { renderHome(); show('home'); };
 
 $('#btnPaper').onclick = () => {
@@ -241,6 +387,7 @@ $('#btnPaper').onclick = () => {
   $('#tools').style.display = S.paper ? 'none' : '';
   toast(S.paper ? '📄 Kağıt modu: kendi kağıdına çiz!' : '✏️ Ekranda çizim modu');
   requestAnimationFrame(layout);
+  if (S.lesson) { renderSayText(); renderGuide(true); speakStep(); }
 };
 $('#btnGuideToggle').onclick = () => {
   S.guideOn = !S.guideOn; guide.style.opacity = S.guideOn ? 1 : 0; guideCache = null;

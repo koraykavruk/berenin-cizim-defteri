@@ -48,7 +48,8 @@ const LESSONS = [
     extra: 'İstersen gökyüzüne uçan kuşlar ekle!',
     intro: 'Merhaba! Bugün birlikte gülümseyen bir güneş çizeceğiz. Kalemini hazırla, başlıyoruz!',
     steps: [
-      { t: 'Sayfanın ortasına büyük bir yuvarlak çiz.', say: 'Önce kağıdın ortasına kocaman bir daire çiz. Yukarıdan başla, kalemini kaldırmadan döndür ve başladığın yere geri gel. Bu, güneşimizin yüzü!',
+      { dots: {"t": "Önce dört nokta koy.", "say": "Önce dört nokta koyalım, resmimiz tam yerine otursun. Sayfanın üst ortasına bir nokta koy: burası en üst nokta. Onun sol altına bir nokta koy: burası en sol nokta. Onun sağ altına bir nokta koy: burası en alt nokta. Onun sağ üstüne bir nokta koy: burası en sağ nokta.", "pts": [{"p": [200, 93], "n": "üst", "lp": "up", "at": 1}, {"p": [128, 165], "n": "sol", "lp": "left", "at": 2}, {"p": [200, 237], "n": "alt", "lp": "down", "at": 3}, {"p": [272, 165], "n": "sağ", "lp": "right", "at": 4}]},
+        t: 'Sayfanın ortasına büyük bir yuvarlak çiz.', say: 'Şimdi noktaları sırayla birleştir. Önce kağıdın ortasına kocaman bir daire çiz. Yukarıdan başla, kalemini kaldırmadan döndür ve başladığın yere geri gel. Bu, güneşimizin yüzü!',
         p: [C(200, 165, 72)] },
       { t: 'Yuvarlağın etrafına kısa düz çizgiler çiz.', say: 'Şimdi güneşin ışınları! Dairenin etrafına, biraz boşluk bırakarak kısa düz çizgiler çiz. Bir saatin rakamları gibi, her yöne bir tane.',
         p: [RAYS(200, 165, 90, 122, 12)] },
@@ -69,7 +70,8 @@ const LESSONS = [
     extra: 'Gökkuşağının altına bir ev ya da çiçekler çizer misin?',
     intro: 'Yağmurdan sonra güneş çıkınca gökyüzünde ne olur? Gökkuşağı! Bugün rengârenk bir gökkuşağı çiziyoruz.',
     steps: [
-      { t: 'Soldan sağa kocaman bir ters U çiz.', say: 'Sayfanın solundan başla. Yukarı doğru kocaman bir ters U çizerek sağ tarafa in. Bir köprü gibi!',
+      { dots: {"t": "Önce üç nokta koy.", "say": "Önce üç nokta koyalım, resmimiz tam yerine otursun. Sayfanın sol tarafına bir nokta koy: burası sol ayak. Onun sağ üstüne, uzağa bir nokta koy: burası tepe. Onun sağ altına, uzağa bir nokta koy: burası sağ ayak.", "pts": [{"p": [50, 260], "n": "sol ayak", "lp": "down", "at": 1}, {"p": [200, 110], "n": "tepe", "lp": "up", "at": 2}, {"p": [350, 260], "n": "sağ ayak", "lp": "down", "at": 3}]},
+        t: 'Soldan sağa kocaman bir ters U çiz.', say: 'Şimdi noktaları sırayla birleştir. Sayfanın solundan başla. Yukarı doğru kocaman bir ters U çizerek sağ tarafa in. Bir köprü gibi!',
         p: ['M 50 260 A 150 150 0 0 1 350 260'] },
       { t: 'Onun içine biraz daha küçük bir ters U çiz.', say: 'Şimdi ilk çizginin hemen içine, biraz daha küçük bir ters U çiz. İki çizgi birbirine değmesin.',
         p: ['M 75 260 A 125 125 0 0 1 325 260'] },
@@ -122,7 +124,8 @@ const LESSONS = [
     extra: 'Balinanın yanına küçük balıklar ya da bir gemi çizer misin?',
     intro: 'Fış fış! Bugün denizde yüzen, su püskürten kocaman bir balina çiziyoruz.',
     steps: [
-      { t: 'Soldan sağa, üstten ve alttan büyük bir gövde çiz.', say: 'Önce balinanın kocaman gövdesini çizelim. Solda bir noktadan başla. Önce yukarıdan büyük bir tepe yaparak sağa doğru çiz ve ucunu yukarı kıvır. Sonra aynı noktadan, aşağıdan sağa doğru çiz. İki çizginin ucu sağda yaklaşsın, oradan kuyruk çıkacak.',
+      { dots: {"t": "Önce dört nokta koy.", "say": "Önce dört nokta koyalım, resmimiz tam yerine otursun. Sayfanın sol tarafına bir nokta koy: burası burun. Onun sağ üstüne bir nokta koy: burası sırt. Onun sağına bir nokta koy: burası kuyruk. Onun sol altına, uzağa bir nokta koy: burası karın.", "pts": [{"p": [80, 235], "n": "burun", "lp": "left", "at": 1}, {"p": [176, 149], "n": "sırt", "lp": "up", "at": 2}, {"p": [322, 152], "n": "kuyruk", "lp": "right", "at": 3}, {"p": [182, 280], "n": "karın", "lp": "down", "at": 4}]},
+        t: 'Soldan sağa, üstten ve alttan büyük bir gövde çiz.', say: 'Şimdi noktaları sırayla birleştir. Önce balinanın kocaman gövdesini çizelim. Solda bir noktadan başla. Önce yukarıdan büyük bir tepe yaparak sağa doğru çiz ve ucunu yukarı kıvır. Sonra aynı noktadan, aşağıdan sağa doğru çiz. İki çizginin ucu sağda yaklaşsın, oradan kuyruk çıkacak.',
         p: ['M 80 235 C 70 160 190 125 260 165 C 290 182 305 175 318 150', 'M 80 235 C 95 290 235 295 275 240 C 290 220 315 200 335 160'] },
       { t: 'Sağ uca iki kanatlı bir kuyruk çiz.', say: 'Şimdi kuyruk! Üstteki çizginin ucundan sola doğru bir kanat çiz, ortada dön, sağa doğru bir kanat daha çiz ve alttaki çizginin ucuna gel.',
         p: ['M 318 150 C 300 130 285 125 270 128 C 295 108 320 115 326 138 C 335 112 360 103 382 112 C 368 120 350 135 335 160'] },
@@ -141,7 +144,8 @@ const LESSONS = [
     extra: 'Yanına başka çiçekler de çizerek bir bahçe yapabilirsin!',
     intro: 'Bugün rengârenk, gülümseyen bir çiçek çiziyoruz. Hazırsan başlayalım!',
     steps: [
-      { t: 'Sayfanın üst ortasına küçük bir yuvarlak çiz.', say: 'Kağıdın üst kısmına orta boy bir daire çiz. Bu, çiçeğimizin ortası olacak.',
+      { dots: {"t": "Önce iki nokta koy.", "say": "Önce iki nokta koyalım, resmimiz tam yerine otursun. Sayfanın üst ortasına bir nokta koy: burası en üst nokta. Onun biraz altına bir nokta daha koy: burası en alt nokta.", "pts": [{"p": [200, 102], "n": "üst", "lp": "up", "at": 1}, {"p": [200, 158], "n": "alt", "lp": "down", "at": 2}]},
+        t: 'Sayfanın üst ortasına küçük bir yuvarlak çiz.', say: 'Şimdi noktaları sırayla birleştir. Kağıdın üst kısmına orta boy bir daire çiz. Bu, çiçeğimizin ortası olacak.',
         p: [C(200, 130, 28)] },
       { t: 'Yuvarlağın etrafına damla yapraklar çiz.', say: 'Şimdi taç yapraklar! Dairenin etrafına damla şeklinde, yuvarlak yapraklar çiz. Yukarıdan başla ve dairenin etrafında dön. Altı tane yaprak sığdırabilir misin?',
         p: [PETALS(200, 130, 6, 28, 55, 18)] },
@@ -162,9 +166,11 @@ const LESSONS = [
     extra: 'Evinin yanına bir ağaç ya da bir çit ekle!',
     intro: 'Bugün içinde yaşamak isteyeceğin şirin bir ev çiziyoruz. Haydi başlayalım!',
     steps: [
-      { t: 'Sayfanın alt ortasına büyük bir kare çiz.', say: 'Evimizin duvarlarıyla başlayalım. Kağıdın alt tarafına büyük bir kare çiz: aşağı in, sağa git, yukarı çık ve başladığın yere dön.',
+      { dots: {"t": "Önce dört nokta koy.", "say": "Önce dört nokta koyalım, resmimiz tam yerine otursun. Sayfanın sol tarafına bir nokta koy: burası sol üst köşe. Onun altına bir nokta koy: burası sol alt köşe. Onun sağına, uzağa bir nokta koy: burası sağ alt köşe. Onun üstüne bir nokta koy: burası sağ üst köşe.", "pts": [{"p": [110, 205], "n": "sol üst köşe", "lp": "left", "at": 1}, {"p": [110, 350], "n": "sol alt köşe", "lp": "left", "at": 2}, {"p": [290, 350], "n": "sağ alt köşe", "lp": "right", "at": 3}, {"p": [290, 205], "n": "sağ üst köşe", "lp": "right", "at": 4}]},
+        t: 'Sayfanın alt ortasına büyük bir kare çiz.', say: 'Şimdi noktaları sırayla birleştir. Evimizin duvarlarıyla başlayalım. Kağıdın alt tarafına büyük bir kare çiz: aşağı in, sağa git, yukarı çık ve başladığın yere dön.',
         p: ['M 110 205 L 110 350 L 290 350 L 290 205 Z'] },
-      { t: 'Karenin üstüne üçgen bir çatı çiz.', say: 'Şimdi çatı! Karenin üstüne kocaman bir üçgen çiz. Sol köşeden yukarı tırman, tepeden sağa in ve alttan geri dön. Çatı duvarlardan biraz taşsın.',
+      { dots: {"t": "Önce üç nokta koy.", "say": "Önce üç nokta koyalım. Sayfanın sol tarafına bir nokta koy: burası sol uç. Onun sağ üstüne bir nokta koy: burası çatının tepesi. Onun sağ altına bir nokta koy: burası sağ uç.", "pts": [{"p": [90, 205], "n": "sol uç", "lp": "left", "at": 1}, {"p": [200, 100], "n": "çatının tepesi", "lp": "up", "at": 2}, {"p": [310, 205], "n": "sağ uç", "lp": "right", "at": 3}]},
+        t: 'Karenin üstüne üçgen bir çatı çiz.', say: 'Noktaları sırayla birleştir. Şimdi çatı! Karenin üstüne kocaman bir üçgen çiz. Sol köşeden yukarı tırman, tepeden sağa in ve alttan geri dön. Çatı duvarlardan biraz taşsın.',
         p: ['M 90 205 L 200 100 L 310 205 Z'] },
       { t: 'Karenin alt ortasına tepesi yuvarlak bir kapı çiz.', say: 'Ortaya bir kapı çiz: yukarı çık, tepesini ters U gibi yuvarlat ve aşağı in. Bir de küçük kapı tokmağı koy.',
         p: ['M 175 350 L 175 280 Q 200 252 225 280 L 225 350', DOT(214, 318, 4)] },
@@ -191,7 +197,8 @@ const LESSONS = [
     steps: [
       { t: 'Sayfanın alt ortasına uzun bir gövde çiz.', say: 'Önce ağacın gövdesini çizelim. Yukarıdan aşağı doğru bir çizgi çiz, altta sağa git ve tekrar yukarı çık. Gövde altta biraz genişlesin.',
         p: ['M 182 230 Q 186 300 175 360 L 225 360 Q 214 300 218 230'] },
-      { t: 'Gövdenin üstüne kocaman pofuduk bir bulut çiz.', say: 'Şimdi ağacın yaprakları! Gövdenin solundan başla, yukarı doğru tombul tepecikler yaparak büyük bir bulut çiz ve gövdenin sağına gel. Pamuk gibi pofuduk olsun.',
+      { dots: {"t": "Önce üç nokta koy.", "say": "Önce üç nokta koyalım, resmimiz tam yerine otursun. Sayfanın sol tarafına bir nokta koy: burası yaprakların en sol ucu. Onun sağ üstüne bir nokta koy: burası yaprakların tepesi. Onun sağ altına bir nokta koy: burası yaprakların en sağ ucu.", "pts": [{"p": [88, 144], "n": "sol", "lp": "left", "at": 1}, {"p": [196, 65], "n": "tepe", "lp": "up", "at": 2}, {"p": [318, 182], "n": "sağ", "lp": "right", "at": 3}]},
+        t: 'Gövdenin üstüne kocaman pofuduk bir bulut çiz.', say: 'Noktaları sırayla birleştir. Şimdi ağacın yaprakları! Gövdenin solundan başla, yukarı doğru tombul tepecikler yaparak büyük bir bulut çiz ve gövdenin sağına gel. Pamuk gibi pofuduk olsun.',
         p: ['M 182 232 C 120 250 80 210 100 175 C 70 140 100 95 140 105 C 150 60 220 50 240 90 C 285 75 325 115 305 150 C 335 180 310 240 260 228 C 245 245 230 240 218 232'] },
       { t: 'Gövdenin tepesine küçük dallar çiz.', say: 'Gövdenin tepesinden yukarı doğru küçük dallar çiz. Y harfi gibi ikiye ayrılsın.',
         p: ['M 200 250 L 200 206 L 178 186', 'M 200 206 L 222 186'] },
@@ -208,7 +215,8 @@ const LESSONS = [
     extra: 'İstersen üstüne ikinci bir dondurma topu çiz!',
     intro: 'Bugün kocaman, mutlu bir dondurma çiziyoruz. Mmm, çok lezzetli olacak!',
     steps: [
-      { t: 'Sayfanın ortasına ters bir üçgen külah çiz.', say: 'Önce külahı çizelim. Soldan başla, aşağıda bir noktaya in, sonra sağa doğru yukarı çık. Ters bir üçgen gibi, ama üstü açık.',
+      { dots: {"t": "Önce üç nokta koy.", "say": "Önce üç nokta koyalım, resmimiz tam yerine otursun. Sayfanın ortasına bir nokta koy: burası sol köşe. Onun sağ altına bir nokta koy: burası külahın ucu. Onun sağ üstüne bir nokta koy: burası sağ köşe.", "pts": [{"p": [140, 205], "n": "sol köşe", "lp": "left", "at": 1}, {"p": [200, 360], "n": "külahın ucu", "lp": "down", "at": 2}, {"p": [260, 205], "n": "sağ köşe", "lp": "right", "at": 3}]},
+        t: 'Sayfanın ortasına ters bir üçgen külah çiz.', say: 'Şimdi noktaları sırayla birleştir. Önce külahı çizelim. Soldan başla, aşağıda bir noktaya in, sonra sağa doğru yukarı çık. Ters bir üçgen gibi, ama üstü açık.',
         p: ['M 140 205 L 200 360 L 260 205'] },
       { t: 'Külahın içine üç eğik çizgi çiz.', say: 'Külahın içine yan yana üç eğik çizgi çiz. Hepsi aynı yöne baksın.',
         p: ['M 170 205 L 155 244 M 200 205 L 170 283 M 230 205 L 185 321'] },
@@ -231,7 +239,8 @@ const LESSONS = [
     extra: 'Kelebeğinin konacağı bir çiçek çizer misin?',
     intro: 'Bugün kanatları rengârenk bir kelebek çiziyoruz. Kelebeklerin iki tarafı birbirinin aynısıdır, unutma!',
     steps: [
-      { t: 'Sayfanın ortasına ince uzun bir yumurta çiz.', say: 'Kelebeğin gövdesiyle başlayalım. Kağıdın ortasına ince uzun bir yumurta şekli çiz, yukarıdan aşağıya. Tıpkı bir fasulye gibi.',
+      { dots: {"t": "Önce iki nokta koy.", "say": "Önce iki nokta koyalım, resmimiz tam yerine otursun. Sayfanın ortasına bir nokta koy: burası gövdenin üst ucu. Onun altına bir nokta koy: burası gövdenin alt ucu.", "pts": [{"p": [200, 140], "n": "üst uç", "lp": "right", "at": 1}, {"p": [200, 280], "n": "alt uç", "lp": "right", "at": 2}]},
+        t: 'Sayfanın ortasına ince uzun bir yumurta çiz.', say: 'Şimdi noktaları sırayla birleştir. Kelebeğin gövdesiyle başlayalım. Kağıdın ortasına ince uzun bir yumurta şekli çiz, yukarıdan aşağıya. Tıpkı bir fasulye gibi.',
         p: [E(200, 210, 12, 70)] },
       { t: 'Gövdenin tepesine yuvarlak bir kafa çiz.', say: 'Gövdenin tepesine yuvarlak bir kafa çiz.',
         p: [C(200, 128, 16)] },
@@ -254,7 +263,8 @@ const LESSONS = [
     extra: 'Çiçeğin yanına bir arı ya da uğur böceği çizer misin?',
     intro: 'Bugün bir lale çiçeğine konmuş, rengârenk bir kelebek çiziyoruz!',
     steps: [
-      { t: 'Sayfanın alt ortasına bir lale çiz.', say: 'Önce bir lale çiçeği çizelim. Üstünü üç sivri uçlu bir taç gibi çiz, sonra altını yuvarlayarak başladığın yere dön. Bir fincana benziyor!',
+      { dots: {"t": "Önce üç nokta koy.", "say": "Önce üç nokta koyalım, resmimiz tam yerine otursun. Sayfanın ortasına bir nokta koy: burası lalenin sol ucu. Onun sağına bir nokta koy: burası lalenin sağ ucu. Onun sol altına bir nokta koy: burası lalenin altı.", "pts": [{"p": [165, 235], "n": "sol uç", "lp": "left", "at": 1}, {"p": [235, 235], "n": "sağ uç", "lp": "right", "at": 2}, {"p": [200, 295], "n": "alt", "lp": "down", "at": 3}]},
+        t: 'Sayfanın alt ortasına bir lale çiz.', say: 'Şimdi noktaları sırayla birleştir. Önce bir lale çiçeği çizelim. Üstünü üç sivri uçlu bir taç gibi çiz, sonra altını yuvarlayarak başladığın yere dön. Bir fincana benziyor!',
         p: ['M 165 235 L 175 255 L 188 238 L 200 258 L 212 238 L 225 255 L 235 235 C 240 275 225 295 200 295 C 175 295 160 275 165 235'] },
       { t: 'Lalenin altına sap ve iki yaprak çiz.', say: 'Lalenin altından aşağı uzun bir sap çiz. Sapın iki yanına da birer yaprak ekle.',
         p: ['M 200 295 C 198 320 202 345 200 370', 'M 200 345 Q 240 318 258 334 Q 236 362 200 345', 'M 200 328 Q 160 302 142 318 Q 164 346 200 328'] },
@@ -279,7 +289,8 @@ const LESSONS = [
     extra: 'Kuşuna bir yuva ya da gökyüzünde uçan bir arkadaş çiz!',
     intro: 'Cik cik! Bugün dalda oturan, şarkı söyleyen minik bir kuş çiziyoruz.',
     steps: [
-      { t: 'Sayfanın ortasına yan yatmış bir yumurta çiz.', say: 'Kuşumuzun gövdesiyle başlayalım. Sayfanın ortasına yan yatmış, tombul bir yumurta şekli çiz.',
+      { dots: {"t": "Önce dört nokta koy.", "say": "Önce dört nokta koyalım, resmimiz tam yerine otursun. Sayfanın ortasına bir nokta koy: burası en üst nokta. Onun sol altına bir nokta koy: burası en sol nokta. Onun sağ altına bir nokta koy: burası en alt nokta. Onun sağ üstüne bir nokta koy: burası en sağ nokta.", "pts": [{"p": [190, 150], "n": "üst", "lp": "up", "at": 1}, {"p": [115, 210], "n": "sol", "lp": "left", "at": 2}, {"p": [190, 270], "n": "alt", "lp": "down", "at": 3}, {"p": [265, 210], "n": "sağ", "lp": "right", "at": 4}]},
+        t: 'Sayfanın ortasına yan yatmış bir yumurta çiz.', say: 'Şimdi noktaları sırayla birleştir. Kuşumuzun gövdesiyle başlayalım. Sayfanın ortasına yan yatmış, tombul bir yumurta şekli çiz.',
         p: [E(190, 210, 75, 60)] },
       { t: 'Gövdenin sağ üstüne yuvarlak bir kafa çiz.', say: 'Gövdenin sağ üstüne yuvarlak bir kafa çiz. Kafası gövdesine değsin.',
         p: [C(262, 138, 36)] },
@@ -304,7 +315,8 @@ const LESSONS = [
     extra: 'Köpeğine bir kemik ya da oynayacağı bir top çizer misin?',
     intro: 'Hav hav! Bugün uzun kulaklı, sevimli bir köpek yavrusu çiziyoruz.',
     steps: [
-      { t: 'Sayfanın üst ortasına yuvarlak bir kafa çiz.', say: 'Önce köpeğimizin kafasını çizelim. Sayfanın üst ortasına büyük, yuvarlak bir kafa çiz. Biraz yan yatmış bir yumurta gibi.',
+      { dots: {"t": "Önce dört nokta koy.", "say": "Önce dört nokta koyalım, resmimiz tam yerine otursun. Sayfanın üst ortasına bir nokta koy: burası en üst nokta. Onun sol altına bir nokta koy: burası en sol nokta. Onun sağ altına bir nokta koy: burası en alt nokta. Onun sağ üstüne bir nokta koy: burası en sağ nokta.", "pts": [{"p": [200, 90], "n": "üst", "lp": "up", "at": 1}, {"p": [138, 145], "n": "sol", "lp": "left", "at": 2}, {"p": [200, 200], "n": "alt", "lp": "down", "at": 3}, {"p": [262, 145], "n": "sağ", "lp": "right", "at": 4}]},
+        t: 'Sayfanın üst ortasına yuvarlak bir kafa çiz.', say: 'Şimdi noktaları sırayla birleştir. Önce köpeğimizin kafasını çizelim. Sayfanın üst ortasına büyük, yuvarlak bir kafa çiz. Biraz yan yatmış bir yumurta gibi.',
         p: [E(200, 145, 62, 55)] },
       { t: 'Kafanın iki yanına sarkık kulaklar çiz.', say: 'Köpeğimizin uzun, sarkık kulakları var! Kafanın sol üstünden başla, aşağı doğru uzun bir kulak çiz ve kafaya geri dön. Öbür tarafa da aynısını çiz.',
         p: ['M 150 112 C 115 105 100 150 115 195 C 128 202 140 180 140 158', 'M 250 112 C 285 105 300 150 285 195 C 272 202 260 180 260 158'] },
@@ -331,7 +343,8 @@ const LESSONS = [
     extra: 'Ayıcığının eline bir kalp ya da bir bal kavanozu çizer misin?',
     intro: 'Bugün yumuşacık, sarılmalık bir oyuncak ayı çiziyoruz!',
     steps: [
-      { t: 'Sayfanın üst ortasına yuvarlak bir kafa çiz.', say: 'Önce ayıcığın kafasını çizelim. Sayfanın üst ortasına büyük bir yuvarlak çiz.',
+      { dots: {"t": "Önce dört nokta koy.", "say": "Önce dört nokta koyalım, resmimiz tam yerine otursun. Sayfanın üst ortasına bir nokta koy: burası en üst nokta. Onun sol altına bir nokta koy: burası en sol nokta. Onun sağ altına bir nokta koy: burası en alt nokta. Onun sağ üstüne bir nokta koy: burası en sağ nokta.", "pts": [{"p": [200, 75], "n": "üst", "lp": "up", "at": 1}, {"p": [145, 130], "n": "sol", "lp": "left", "at": 2}, {"p": [200, 185], "n": "alt", "lp": "down", "at": 3}, {"p": [255, 130], "n": "sağ", "lp": "right", "at": 4}]},
+        t: 'Sayfanın üst ortasına yuvarlak bir kafa çiz.', say: 'Şimdi noktaları sırayla birleştir. Önce ayıcığın kafasını çizelim. Sayfanın üst ortasına büyük bir yuvarlak çiz.',
         p: [C(200, 130, 55)] },
       { t: 'Kafanın tepesine iki yuvarlak kulak çiz.', say: 'Kafanın tepesinin iki yanına yuvarlak kulaklar çiz. Kafadan başla, dışarı doğru yuvarla ve kafaya geri dön.',
         p: ['M 151 105 A 20 20 0 1 1 172 83', 'M 249 105 A 20 20 0 1 0 228 83'] },
@@ -356,7 +369,8 @@ const LESSONS = [
     extra: 'Kulaklarını, göz lekelerini, kollarını ve ayaklarını siyaha boyayabilirsin! Pandana bir arkadaş daha çizer misin?',
     intro: 'Bugün bambu yemeyi çok seven, siyah beyaz tombul bir panda çiziyoruz!',
     steps: [
-      { t: 'Sayfanın üst ortasına yuvarlak bir kafa çiz.', say: 'Pandanın kafasıyla başlayalım. Sayfanın üst ortasına biraz yan yatmış, büyük bir yuvarlak çiz.',
+      { dots: {"t": "Önce dört nokta koy.", "say": "Önce dört nokta koyalım, resmimiz tam yerine otursun. Sayfanın üst ortasına bir nokta koy: burası en üst nokta. Onun sol altına bir nokta koy: burası en sol nokta. Onun sağ altına bir nokta koy: burası en alt nokta. Onun sağ üstüne bir nokta koy: burası en sağ nokta.", "pts": [{"p": [200, 78], "n": "üst", "lp": "up", "at": 1}, {"p": [138, 130], "n": "sol", "lp": "left", "at": 2}, {"p": [200, 182], "n": "alt", "lp": "down", "at": 3}, {"p": [262, 130], "n": "sağ", "lp": "right", "at": 4}]},
+        t: 'Sayfanın üst ortasına yuvarlak bir kafa çiz.', say: 'Şimdi noktaları sırayla birleştir. Pandanın kafasıyla başlayalım. Sayfanın üst ortasına biraz yan yatmış, büyük bir yuvarlak çiz.',
         p: [E(200, 130, 62, 52)] },
       { t: 'Kafanın tepesine iki yuvarlak kulak çiz.', say: 'Kafanın tepesinin iki yanına yuvarlak kulaklar çiz. Kafadan başla, dışarı doğru yuvarla ve kafaya geri dön.',
         p: ['M 152 97 A 22 22 0 1 1 174 83', 'M 248 97 A 22 22 0 1 0 226 83'] },
@@ -381,7 +395,8 @@ const LESSONS = [
     extra: 'Kedine bir yumak ya da bir mama kabı çiz!',
     intro: 'Miyav! Bugün oturan, sevimli bir kedi çiziyoruz. Haydi başlayalım!',
     steps: [
-      { t: 'Sayfanın üst kısmına geniş bir yuvarlak çiz.', say: 'Kedimizin kafasıyla başlıyoruz. Kağıdın üst tarafına geniş bir daire çiz; biraz ezilmiş bir top gibi.',
+      { dots: {"t": "Önce dört nokta koy.", "say": "Önce dört nokta koyalım, resmimiz tam yerine otursun. Sayfanın üst ortasına bir nokta koy: burası en üst nokta. Onun sol altına bir nokta koy: burası en sol nokta. Onun sağ altına bir nokta koy: burası en alt nokta. Onun sağ üstüne bir nokta koy: burası en sağ nokta.", "pts": [{"p": [200, 105], "n": "üst", "lp": "up", "at": 1}, {"p": [100, 190], "n": "sol", "lp": "left", "at": 2}, {"p": [200, 275], "n": "alt", "lp": "down", "at": 3}, {"p": [300, 190], "n": "sağ", "lp": "right", "at": 4}]},
+        t: 'Sayfanın üst kısmına geniş bir yuvarlak çiz.', say: 'Şimdi noktaları sırayla birleştir. Kedimizin kafasıyla başlıyoruz. Kağıdın üst tarafına geniş bir daire çiz; biraz ezilmiş bir top gibi.',
         p: [E(200, 190, 100, 85)] },
       { t: 'Kafanın üstüne iki üçgen kulak çiz.', say: 'Kafanın üstüne iki sivri kulak çiz. Her biri bir üçgen: yukarı çık, sivri ucu yap ve aşağı in.',
         p: ['M 118 141 L 125 70 L 175 109', 'M 225 109 L 275 70 L 282 141'] },
@@ -408,7 +423,8 @@ const LESSONS = [
     extra: 'Tavşanına bir havuç çizer misin?',
     intro: 'Hop hop! Bugün uzun kulaklı, sevimli bir tavşan çiziyoruz.',
     steps: [
-      { t: 'Sayfanın ortasına büyük bir yuvarlak çiz.', say: 'Tavşanın kafası için kağıdın ortasına büyük, biraz ezilmiş bir daire çiz.',
+      { dots: {"t": "Önce dört nokta koy.", "say": "Önce dört nokta koyalım, resmimiz tam yerine otursun. Sayfanın ortasına bir nokta koy: burası en üst nokta. Onun sol altına bir nokta koy: burası en sol nokta. Onun sağ altına bir nokta koy: burası en alt nokta. Onun sağ üstüne bir nokta koy: burası en sağ nokta.", "pts": [{"p": [200, 147], "n": "üst", "lp": "up", "at": 1}, {"p": [122, 215], "n": "sol", "lp": "left", "at": 2}, {"p": [200, 283], "n": "alt", "lp": "down", "at": 3}, {"p": [278, 215], "n": "sağ", "lp": "right", "at": 4}]},
+        t: 'Sayfanın ortasına büyük bir yuvarlak çiz.', say: 'Şimdi noktaları sırayla birleştir. Tavşanın kafası için kağıdın ortasına büyük, biraz ezilmiş bir daire çiz.',
         p: [E(200, 215, 78, 68)] },
       { t: 'Kafanın üstüne iki uzun kulak çiz.', say: 'Tavşanların uzun kulakları vardır! Kafanın üstünden yukarı doğru iki uzun, ince yumurta şekli çiz. Tıpkı iki yaprak gibi.',
         p: ['M 166 156 C 140 90 145 40 170 40 C 195 40 195 100 189 149',
@@ -433,7 +449,8 @@ const LESSONS = [
     extra: 'Kaplumbağana bir arkadaş ya da birkaç taş çiz!',
     intro: 'Yavaş yavaş ama çok tatlı! Bugün bir kaplumbağa çiziyoruz.',
     steps: [
-      { t: 'Sayfanın ortasına yarım daire bir kabuk çiz.', say: 'Kaplumbağanın kabuğuyla başlayalım. Kocaman bir tepe çiz: soldan yukarı doğru yuvarlayarak çık, sağa in ve altını düz bir çizgiyle kapat. Yarım daire gibi!',
+      { dots: {"t": "Önce üç nokta koy.", "say": "Önce üç nokta koyalım, resmimiz tam yerine otursun. Sayfanın sol tarafına bir nokta koy: burası sol uç. Onun sağ üstüne bir nokta koy: burası kabuğun tepesi. Onun sağ altına bir nokta koy: burası sağ uç.", "pts": [{"p": [100, 260], "n": "sol uç", "lp": "left", "at": 1}, {"p": [200, 178], "n": "tepe", "lp": "up", "at": 2}, {"p": [300, 260], "n": "sağ uç", "lp": "right", "at": 3}]},
+        t: 'Sayfanın ortasına yarım daire bir kabuk çiz.', say: 'Şimdi noktaları sırayla birleştir. Kaplumbağanın kabuğuyla başlayalım. Kocaman bir tepe çiz: soldan yukarı doğru yuvarlayarak çık, sağa in ve altını düz bir çizgiyle kapat. Yarım daire gibi!',
         p: ['M 100 260 C 100 150 300 150 300 260 Z'] },
       { t: 'Kabuğun sağına yuvarlak bir kafa çiz.', say: 'Kabuğun sağ tarafından yuvarlak bir kafa çıkıyor. Kafayı çiz ve kabuğa geri bağla.',
         p: ['M 297 238 C 315 200 372 205 368 240 C 365 268 320 270 300 258'] },
@@ -454,7 +471,8 @@ const LESSONS = [
     extra: 'Salyangozunun yanına bir yaprak ya da mantar ekle!',
     intro: 'Bugün evini sırtında taşıyan bir salyangoz çiziyoruz!',
     steps: [
-      { t: 'Ortadan başla, dönerek büyüyen bir çizgi çiz.', say: 'Salyangozun kabuğu dönen bir çizgi! Ortadan başla, etrafında dönerek gittikçe büyüyen bir çizgi çiz. Tıpkı bir lolipop gibi.',
+      { dots: {"t": "Önce dört nokta koy.", "say": "Önce dört nokta koyalım, resmimiz tam yerine otursun. Sayfanın ortasına bir nokta koy: burası çizginin başladığı yer. Onun soluna bir nokta koy: çizgi sola buraya kadar büyüsün. Onun sağ üstüne bir nokta koy: yukarı buraya kadar çıksın. Onun sağ altına bir nokta koy: çizgi burada bitsin.", "pts": [{"p": [200, 200], "n": "merkez", "lp": "down", "at": 1}, {"p": [140, 200], "n": "sol", "lp": "left", "at": 2}, {"p": [210, 130], "n": "üst", "lp": "up", "at": 3}, {"p": [280, 200], "n": "son", "lp": "right", "at": 4}]},
+        t: 'Ortadan başla, dönerek büyüyen bir çizgi çiz.', say: 'Şimdi noktaları sırayla birleştir. Salyangozun kabuğu dönen bir çizgi! Ortadan başla, etrafında dönerek gittikçe büyüyen bir çizgi çiz. Tıpkı bir lolipop gibi.',
         p: ['M 200 200 A 10 10 0 0 1 220 200 A 20 20 0 0 1 180 200 A 30 30 0 0 1 240 200 A 40 40 0 0 1 160 200 A 50 50 0 0 1 260 200 A 60 60 0 0 1 140 200 A 70 70 0 0 1 280 200'] },
       { t: 'Kabuğun soluna uzun bir kafa çiz.', say: 'Kabuğun solunda salyangozun kafası var. Aşağıdan başla, yukarı doğru uzun bir tepe çiz ve geri in.',
         p: ['M 140 245 C 138 258 125 262 110 262 C 90 262 85 245 88 230 L 95 192 C 98 172 130 172 132 195 L 138 240'] },
@@ -473,7 +491,8 @@ const LESSONS = [
     extra: 'Arabanın yanına bir ağaç ya da trafik lambası çiz!',
     intro: 'Vınnn! Bugün hızlı bir araba çiziyoruz. Kemerlerini bağla!',
     steps: [
-      { t: 'Soldan sağa arabanın üst çizgisini çiz.', say: 'Arabanın gövdesini çizelim. Soldan başla, yukarı çık, sonra eğik bir çizgiyle tavana tırman, düz git ve öne doğru inip sağ tarafa kadar devam et. Tıpkı bir tepeye benziyor.',
+      { dots: {"t": "Önce üç nokta koy.", "say": "Önce üç nokta koyalım, resmimiz tam yerine otursun. Sayfanın sol tarafına bir nokta koy: burası arabanın arkası. Onun sağ üstüne bir nokta koy: burası arabanın tavanı. Onun sağ altına, uzağa bir nokta koy: burası arabanın önü.", "pts": [{"p": [60, 260], "n": "arka", "lp": "left", "at": 1}, {"p": [172, 148], "n": "tavan", "lp": "up", "at": 2}, {"p": [345, 225], "n": "ön", "lp": "right", "at": 3}]},
+        t: 'Soldan sağa arabanın üst çizgisini çiz.', say: 'Şimdi noktaları sırayla birleştir. Arabanın gövdesini çizelim. Soldan başla, yukarı çık, sonra eğik bir çizgiyle tavana tırman, düz git ve öne doğru inip sağ tarafa kadar devam et. Tıpkı bir tepeye benziyor.',
         p: ['M 60 260 L 60 222 Q 60 206 80 204 L 125 198 L 162 152 Q 166 148 172 148 L 255 148 Q 262 148 266 153 L 302 198 L 330 204 Q 345 208 345 225 L 345 260'] },
       { t: 'Altına iki ters U olan bir çizgi çiz.', say: 'Şimdi altını çizelim. Tekerleklerin yerine iki ters U bırak: düz git, ters U yap, düz git, yine ters U yap.',
         p: ['M 60 260 L 95 260 A 35 35 0 0 1 165 260 L 245 260 A 35 35 0 0 1 315 260 L 345 260'] },
@@ -496,7 +515,8 @@ const LESSONS = [
     extra: 'Otobüsün camlarına yolcular çizer misin? Kendini de çizebilirsin!',
     intro: 'Bip bip! Bugün okula giden sarı bir otobüs çiziyoruz. Haydi binelim!',
     steps: [
-      { t: 'Soldan sağa büyük bir kutu gibi gövde çiz.', say: 'Önce otobüsün gövdesi. Soldan yukarı çık, köşeyi yuvarla, sağa doğru uzun bir çizgi çek, köşeyi dön ve aşağı in. Kocaman bir kutu gibi!',
+      { dots: {"t": "Önce dört nokta koy.", "say": "Önce dört nokta koyalım, resmimiz tam yerine otursun. Sayfanın sol alt tarafına bir nokta koy: burası sol alt köşe. Onun üstüne bir nokta koy: burası sol üst köşe. Onun sağına, uzağa bir nokta koy: burası sağ üst köşe. Onun altına bir nokta koy: burası sağ alt köşe.", "pts": [{"p": [50, 270], "n": "sol alt köşe", "lp": "left", "at": 1}, {"p": [55, 135], "n": "sol üst köşe", "lp": "left", "at": 2}, {"p": [345, 135], "n": "sağ üst köşe", "lp": "right", "at": 3}, {"p": [350, 270], "n": "sağ alt köşe", "lp": "right", "at": 4}]},
+        t: 'Soldan sağa büyük bir kutu gibi gövde çiz.', say: 'Şimdi noktaları sırayla birleştir. Önce otobüsün gövdesi. Soldan yukarı çık, köşeyi yuvarla, sağa doğru uzun bir çizgi çek, köşeyi dön ve aşağı in. Kocaman bir kutu gibi!',
         p: ['M 50 270 L 50 150 Q 50 130 70 130 L 330 130 Q 350 130 350 150 L 350 270'] },
       { t: 'Altına iki ters U olan bir çizgi çiz.', say: 'Şimdi altını çizelim. Tekerleklerin yerine iki ters U bırak: düz git, ters U yap, düz git, yine ters U yap.',
         p: ['M 50 270 L 85 270 A 32 32 0 0 1 149 270 L 251 270 A 32 32 0 0 1 315 270 L 350 270'] },
@@ -521,7 +541,8 @@ const LESSONS = [
     extra: 'Uzaya bir gezegen ya da ay ekle!',
     intro: 'Üç, iki, bir... ateş! Bugün uzaya giden bir roket çiziyoruz.',
     steps: [
-      { t: 'Sayfanın ortasına uzun bir damla çiz.', say: 'Roketin gövdesi: tepeden sivri bir uçla başla, iki yana tombul eğri çizgilerle aşağı in ve altını düz kapat. Uzun bir damla gibi!',
+      { dots: {"t": "Önce üç nokta koy.", "say": "Önce üç nokta koyalım, resmimiz tam yerine otursun. Sayfanın üst ortasına bir nokta koy: burası roketin sivri ucu. Onun sağ altına, uzağa bir nokta koy: burası roketin sağ alt köşesi. Onun soluna bir nokta koy: burası roketin sol alt köşesi.", "pts": [{"p": [200, 70], "n": "uç", "lp": "up", "at": 1}, {"p": [240, 290], "n": "sağ alt", "lp": "right", "at": 2}, {"p": [160, 290], "n": "sol alt", "lp": "left", "at": 3}]},
+        t: 'Sayfanın ortasına uzun bir damla çiz.', say: 'Şimdi noktaları sırayla birleştir. Roketin gövdesi: tepeden sivri bir uçla başla, iki yana tombul eğri çizgilerle aşağı in ve altını düz kapat. Uzun bir damla gibi!',
         p: ['M 200 70 C 250 110 250 220 240 290 L 160 290 C 150 220 150 110 200 70 Z'] },
       { t: 'Gövdenin ortasına yuvarlak bir pencere çiz.', say: 'Ortaya yuvarlak bir pencere çiz, içine de küçük eğri bir parıltı.',
         p: [C(200, 165, 24), 'M 186 160 Q 189 150 199 147'] },
@@ -543,7 +564,8 @@ const LESSONS = [
     extra: 'Aslanının yanına bir ağaç ya da parlayan bir güneş çizer misin?',
     intro: 'Kükreee! Bugün kocaman yeleli, ormanlar kralı aslanı çiziyoruz!',
     steps: [
-      { t: 'Sayfanın üst ortasına yuvarlak bir yüz çiz.', say: 'Önce aslanın yüzünü çizelim. Sayfanın üst ortasına bir yuvarlak çiz.',
+      { dots: {"t": "Önce dört nokta koy.", "say": "Önce dört nokta koyalım, resmimiz tam yerine otursun. Sayfanın üst ortasına bir nokta koy: burası en üst nokta. Onun sol altına bir nokta koy: burası en sol nokta. Onun sağ altına bir nokta koy: burası en alt nokta. Onun sağ üstüne bir nokta koy: burası en sağ nokta.", "pts": [{"p": [200, 90], "n": "üst", "lp": "up", "at": 1}, {"p": [150, 140], "n": "sol", "lp": "left", "at": 2}, {"p": [200, 190], "n": "alt", "lp": "down", "at": 3}, {"p": [250, 140], "n": "sağ", "lp": "right", "at": 4}]},
+        t: 'Sayfanın üst ortasına yuvarlak bir yüz çiz.', say: 'Şimdi noktaları sırayla birleştir. Önce aslanın yüzünü çizelim. Sayfanın üst ortasına bir yuvarlak çiz.',
         p: [C(200, 140, 50)] },
       { t: 'Yüzün etrafına tombul tepeciklerle yele çiz.', say: 'Şimdi aslanın meşhur yelesi! Yüzün tepesinden başla ve yüzün etrafında tombul tepecikler yaparak dönerek başladığın yere gel. Bir çiçeğin yaprakları gibi!',
         p: ['M 200 62 A 22 22 0 0 1 239 72 A 22 22 0 0 1 268 101 A 22 22 0 0 1 278 140 A 22 22 0 0 1 268 179 A 22 22 0 0 1 239 208 A 22 22 0 0 1 200 218 A 22 22 0 0 1 161 208 A 22 22 0 0 1 132 179 A 22 22 0 0 1 122 140 A 22 22 0 0 1 132 101 A 22 22 0 0 1 161 72 A 22 22 0 0 1 200 62'] },
@@ -568,7 +590,8 @@ const LESSONS = [
     extra: 'Uzay gemisinin yanına başka gezegenler ya da bir roket çizer misin?',
     intro: 'Bip bip bip! Uzaydan minik bir misafir geliyor. Bugün uçan daire şeklinde bir uzay gemisi çiziyoruz!',
     steps: [
-      { t: 'Sayfanın ortasına yan yatmış uzun bir yumurta çiz.', say: 'Önce uzay gemisinin gövdesini çizelim. Sayfanın ortasına yan yatmış, çok uzun ve ince bir yumurta şekli çiz. Bir tabak gibi!',
+      { dots: {"t": "Önce dört nokta koy.", "say": "Önce dört nokta koyalım, resmimiz tam yerine otursun. Sayfanın ortasına bir nokta koy: burası en üst nokta. Onun sol altına bir nokta koy: burası en sol nokta. Onun sağ altına bir nokta koy: burası en alt nokta. Onun sağ üstüne bir nokta koy: burası en sağ nokta.", "pts": [{"p": [200, 175], "n": "üst", "lp": "up", "at": 1}, {"p": [70, 210], "n": "sol", "lp": "left", "at": 2}, {"p": [200, 245], "n": "alt", "lp": "down", "at": 3}, {"p": [330, 210], "n": "sağ", "lp": "right", "at": 4}]},
+        t: 'Sayfanın ortasına yan yatmış uzun bir yumurta çiz.', say: 'Şimdi noktaları sırayla birleştir. Önce uzay gemisinin gövdesini çizelim. Sayfanın ortasına yan yatmış, çok uzun ve ince bir yumurta şekli çiz. Bir tabak gibi!',
         p: [E(200, 210, 130, 35)] },
       { t: 'Gövdenin üstüne yuvarlak bir cam çiz.', say: 'Gövdenin üstüne yuvarlak bir cam kubbe çiz. Soldan başla, yukarı doğru yuvarla ve sağa in.',
         p: ['M 135 180 C 140 110 260 110 265 180'] },
@@ -591,7 +614,8 @@ const LESSONS = [
     extra: 'Dinozoruna bir yumurta ya da yanardağ çiz!',
     intro: 'Rooaar! Bugün uzun boyunlu, sevimli bir dinozor çiziyoruz. Merak etme, çok uysal bir dinozor!',
     steps: [
-      { t: 'Sayfanın ortasına yan yatmış büyük bir yumurta çiz.', say: 'Önce dinozorun gövdesini çizelim. Kağıdın ortasına, biraz aşağıya, kocaman yan yatmış bir yumurta şekli çiz. Tıpkı büyük bir patates gibi!',
+      { dots: {"t": "Önce dört nokta koy.", "say": "Önce dört nokta koyalım, resmimiz tam yerine otursun. Sayfanın ortasına bir nokta koy: burası en üst nokta. Onun sol altına bir nokta koy: burası en sol nokta. Onun sağ altına bir nokta koy: burası en alt nokta. Onun sağ üstüne bir nokta koy: burası en sağ nokta.", "pts": [{"p": [180, 200], "n": "üst", "lp": "up", "at": 1}, {"p": [90, 250], "n": "sol", "lp": "left", "at": 2}, {"p": [180, 300], "n": "alt", "lp": "down", "at": 3}, {"p": [270, 250], "n": "sağ", "lp": "right", "at": 4}]},
+        t: 'Sayfanın ortasına yan yatmış büyük bir yumurta çiz.', say: 'Şimdi noktaları sırayla birleştir. Önce dinozorun gövdesini çizelim. Kağıdın ortasına, biraz aşağıya, kocaman yan yatmış bir yumurta şekli çiz. Tıpkı büyük bir patates gibi!',
         p: [E(180, 250, 90, 50)] },
       { t: 'Gövdenin sağ üstünden uzun bir boyun ve kafa çiz.', say: 'Şimdi uzun boyun ve kafa! Gövdenin sağ üstünden başla, yukarı doğru uzun bir çizgi çiz. Tepede küçük yuvarlak bir kafa yap, sonra boynun önünden aşağı inip gövdeye geri dön. Zürafa boynu gibi uzun olsun.',
         p: ['M 240 214 C 258 160 268 110 288 92 C 300 70 345 70 350 95 C 352 112 330 120 312 120 C 296 145 285 185 266 236'] },
@@ -614,7 +638,8 @@ const LESSONS = [
     extra: 'Unicornunun etrafına bir gökkuşağı çizer misin?',
     intro: 'Bugün sihirli bir unicorn çiziyoruz! Alnında parlak bir boynuzu ve dalgalı yelesi var.',
     steps: [
-      { t: 'Sayfanın ortasına altı açık bir ters U çiz.', say: 'Unicornun kafasıyla başlayalım. Kağıdın ortasına büyük bir ters U çiz: soldan yukarı çık, tepede yuvarlan ve sağdan aşağı in. Altı açık kalsın, oraya burnunu çizeceğiz.',
+      { dots: {"t": "Önce üç nokta koy.", "say": "Önce üç nokta koyalım, resmimiz tam yerine otursun. Sayfanın alt ortasına bir nokta koy: burası sol alt uç. Onun sağ üstüne bir nokta koy: burası kafanın tepesi. Onun sağ altına bir nokta koy: burası sağ alt uç.", "pts": [{"p": [143, 265], "n": "sol", "lp": "left", "at": 1}, {"p": [200, 120], "n": "tepe", "lp": "up", "at": 2}, {"p": [257, 265], "n": "sağ", "lp": "right", "at": 3}]},
+        t: 'Sayfanın ortasına altı açık bir ters U çiz.', say: 'Şimdi noktaları sırayla birleştir. Unicornun kafasıyla başlayalım. Kağıdın ortasına büyük bir ters U çiz: soldan yukarı çık, tepede yuvarlan ve sağdan aşağı in. Altı açık kalsın, oraya burnunu çizeceğiz.',
         p: ['M 143 265 C 105 205 125 120 200 120 C 275 120 295 205 257 265'] },
       { t: 'Altına yan yatmış bir yumurta çiz.', say: 'Kafanın alt kısmına burnunu çiz: yan yatmış, daha küçük bir yumurta şekli. Atların burnu böyle geniştir.',
         p: [E(200, 268, 55, 38)] },
@@ -642,7 +667,8 @@ const LESSONS = [
     extra: 'Kalenin önüne bir prenses, bir şövalye ya da bir ejderha çizer misin?',
     intro: 'Bugün kuleleri ve bayrakları olan büyük bir masal kalesi çiziyoruz!',
     steps: [
-      { t: 'Sayfanın ortasına büyük bir duvar çiz.', say: 'Önce kalenin duvarını çizelim. Yukarıdan aşağı in, sağa doğru uzun bir çizgi çek ve tekrar yukarı çık. Üstü açık bir kutu gibi.',
+      { dots: {"t": "Önce dört nokta koy.", "say": "Önce dört nokta koyalım, resmimiz tam yerine otursun. Sayfanın sol tarafına bir nokta koy: burası sol üst köşe. Onun altına bir nokta koy: burası sol alt köşe. Onun sağına bir nokta koy: burası sağ alt köşe. Onun üstüne bir nokta koy: burası sağ üst köşe.", "pts": [{"p": [120, 180], "n": "sol üst köşe", "lp": "left", "at": 1}, {"p": [120, 330], "n": "sol alt köşe", "lp": "left", "at": 2}, {"p": [280, 330], "n": "sağ alt köşe", "lp": "right", "at": 3}, {"p": [280, 180], "n": "sağ üst köşe", "lp": "right", "at": 4}]},
+        t: 'Sayfanın ortasına büyük bir duvar çiz.', say: 'Şimdi noktaları sırayla birleştir. Önce kalenin duvarını çizelim. Yukarıdan aşağı in, sağa doğru uzun bir çizgi çek ve tekrar yukarı çık. Üstü açık bir kutu gibi.',
         p: ['M 120 180 L 120 330 L 280 330 L 280 180'] },
       { t: 'Duvarın tepesine dişli bir çizgi çiz.', say: 'Kale duvarlarının tepesi dişli olur. Duvarın solundan başla: yukarı çık, sağa git, aşağı in. Böyle inip çıkarak sağa kadar git.',
         p: ['M 120 180 L 120 165 L 145 165 L 145 180 L 175 180 L 175 165 L 225 165 L 225 180 L 255 180 L 255 165 L 280 165 L 280 180'] },
@@ -667,7 +693,8 @@ const LESSONS = [
     extra: 'Prensesine bir şato ya da sihirli bir değnek çiz!',
     intro: 'Bugün başında taç olan güzel bir prenses çiziyoruz. Belki de bu prenses sensin!',
     steps: [
-      { t: 'Sayfanın üst ortasına yumurta gibi bir yüz çiz.', say: 'Prensesin yüzüyle başlayalım. Kağıdın üst ortasına bir yumurta şekli çiz. Yukarıdan başla ve yuvarlayarak geri gel.',
+      { dots: {"t": "Önce dört nokta koy.", "say": "Önce dört nokta koyalım, resmimiz tam yerine otursun. Sayfanın üst ortasına bir nokta koy: burası en üst nokta. Onun sol altına bir nokta koy: burası en sol nokta. Onun sağ altına bir nokta koy: burası en alt nokta. Onun sağ üstüne bir nokta koy: burası en sağ nokta.", "pts": [{"p": [200, 120], "n": "üst", "lp": "up", "at": 1}, {"p": [138, 190], "n": "sol", "lp": "left", "at": 2}, {"p": [200, 260], "n": "alt", "lp": "down", "at": 3}, {"p": [262, 190], "n": "sağ", "lp": "right", "at": 4}]},
+        t: 'Sayfanın üst ortasına yumurta gibi bir yüz çiz.', say: 'Şimdi noktaları sırayla birleştir. Prensesin yüzüyle başlayalım. Kağıdın üst ortasına bir yumurta şekli çiz. Yukarıdan başla ve yuvarlayarak geri gel.',
         p: [E(200, 190, 62, 70)] },
       { t: 'Yüzün iki yanına uzun saçlar çiz.', say: 'Şimdi uzun saçlar! Yüzün tepesinden başla, sol tarafa doğru yüzün etrafından dolaşarak omuzlara kadar in. Sonra aynısını sağ tarafa da yap.',
         p: ['M 200 105 C 125 105 108 170 115 240 C 120 290 105 320 92 340',
@@ -696,7 +723,8 @@ const LESSONS = [
     extra: 'Deniz kızına bir balık arkadaş ya da bir hazine sandığı çizer misin?',
     intro: 'Denizin derinliklerinde uzun saçlı, balık kuyruklu bir deniz kızı yaşıyor. Haydi onu çizelim!',
     steps: [
-      { t: 'Sayfanın üst ortasına yuvarlak bir yüz çiz.', say: 'Önce deniz kızının yüzünü çizelim. Sayfanın üst ortasına bir yuvarlak çiz.',
+      { dots: {"t": "Önce dört nokta koy.", "say": "Önce dört nokta koyalım, resmimiz tam yerine otursun. Sayfanın üst ortasına bir nokta koy: burası en üst nokta. Onun sol altına bir nokta koy: burası en sol nokta. Onun sağ altına bir nokta koy: burası en alt nokta. Onun sağ üstüne bir nokta koy: burası en sağ nokta.", "pts": [{"p": [200, 70], "n": "üst", "lp": "up", "at": 1}, {"p": [160, 110], "n": "sol", "lp": "left", "at": 2}, {"p": [200, 150], "n": "alt", "lp": "down", "at": 3}, {"p": [240, 110], "n": "sağ", "lp": "right", "at": 4}]},
+        t: 'Sayfanın üst ortasına yuvarlak bir yüz çiz.', say: 'Şimdi noktaları sırayla birleştir. Önce deniz kızının yüzünü çizelim. Sayfanın üst ortasına bir yuvarlak çiz.',
         p: [C(200, 110, 40)] },
       { t: 'Yüzün etrafına uzun dalgalı saçlar çiz.', say: 'Deniz kızının uzun saçları var. Sol alttan başla, yukarı doğru çık, kafanın üstünden dön ve sağ tarafa uzun uzun in. Saçları suyun içinde dalgalanıyor!',
         p: ['M 130 210 C 145 190 155 150 160 110 C 158 60 242 60 240 110 C 245 150 255 190 270 210'] },
@@ -723,7 +751,8 @@ const LESSONS = [
     extra: 'Atına bir eyer ya da yanına bir havuç çizer misin?',
     intro: 'Dıgıdık dıgıdık! Bugün uzun yeleli, güzel bir at çiziyoruz.',
     steps: [
-      { t: 'Sayfanın ortasına yan yatmış büyük bir yumurta çiz.', say: 'Önce atın gövdesini çizelim. Sayfanın ortasına yan yatmış, büyük bir yumurta şekli çiz. Tombul bir somun ekmek gibi!',
+      { dots: {"t": "Önce dört nokta koy.", "say": "Önce dört nokta koyalım, resmimiz tam yerine otursun. Sayfanın ortasına bir nokta koy: burası en üst nokta. Onun sol altına bir nokta koy: burası en sol nokta. Onun sağ altına bir nokta koy: burası en alt nokta. Onun sağ üstüne bir nokta koy: burası en sağ nokta.", "pts": [{"p": [190, 167], "n": "üst", "lp": "up", "at": 1}, {"p": [105, 215], "n": "sol", "lp": "left", "at": 2}, {"p": [190, 263], "n": "alt", "lp": "down", "at": 3}, {"p": [275, 215], "n": "sağ", "lp": "right", "at": 4}]},
+        t: 'Sayfanın ortasına yan yatmış büyük bir yumurta çiz.', say: 'Şimdi noktaları sırayla birleştir. Önce atın gövdesini çizelim. Sayfanın ortasına yan yatmış, büyük bir yumurta şekli çiz. Tombul bir somun ekmek gibi!',
         p: [E(190, 215, 85, 48)] },
       { t: 'Gövdenin sağ üstünden boyun ve uzun bir kafa çiz.', say: 'Şimdi boyun ve kafa. Gövdenin sağ üstünden yukarı doğru uzun bir boyun çiz. Tepede kafayı sağa ve aşağı doğru uzat, burnunu yuvarla ve boynun önünden gövdeye geri in. Atların kafası uzundur!',
         p: ['M 245 177 C 258 140 268 112 282 92 C 295 75 318 78 330 95 L 352 128 C 360 142 348 156 333 150 L 312 140 C 300 160 290 185 272 203'] },

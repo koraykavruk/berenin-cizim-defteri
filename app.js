@@ -215,7 +215,7 @@ function renderGuide(animate = true) {
   info.box = box;
   const marks = document.createElementNS(SVGNS, 'g');
   guide.appendChild(marks);
-  const numbered = info.filter((s) => !s.hasFill).length <= 4;
+  const numbered = info.filter((s) => !s.hasFill && !s.tiny).length <= 4;
   drawStartMarks(info, marks, numbered);
   renderTips(info, numbered);
   if (animate) animatePaths(info, marks);
@@ -234,6 +234,7 @@ function strokeInfo(el, idx) {
     el, idx, len, hasFill, start: a,
     angle: Math.atan2(b.y - a.y, b.x - a.x),
     closed: len > 40 && chord < 8,
+    tiny: !hasFill && len < 18, // kirpik gibi çok kısa çizgiler: işaret gösterme
     straight: len > 0 && chord / len > 0.97,
   };
 }
@@ -242,7 +243,7 @@ function drawStartMarks(info, g, numbered) {
   const placed = [];
   let num = 0;
   info.forEach((s) => {
-    if (s.hasFill) return;
+    if (s.hasFill || s.tiny) return;
     num++;
     // aynı noktadan başlayan çizgiler üst üste binmesin
     let p = s.start;
@@ -295,8 +296,9 @@ function tipFor(s, box) {
   return t.charAt(0).toLocaleUpperCase('tr') + t.slice(1) + '.';
 }
 function renderTips(info, numbered) {
-  const lines = info.filter((s) => !s.hasFill);
-  const dots = info.length - lines.length;
+  const lines = info.filter((s) => !s.hasFill && !s.tiny);
+  const tinyN = info.filter((s) => s.tiny).length;
+  const dots = info.filter((s) => s.hasFill).length;
   let html = '';
   if (numbered) {
     // aynı tarifi olan ardışık çizgileri birleştir: "1–2"
@@ -313,6 +315,7 @@ function renderTips(info, numbered) {
   } else if (lines.length) {
     html += `<li><b class="num">✓</b><span>Her çizgiye yeşil noktadan başla, okların gösterdiği yöne doğru çiz.</span></li>`;
   }
+  if (tinyN) html += `<li><b class="num dot">✎</b><span>Kısa çizgileri tek tek ekle.</span></li>`;
   if (dots) html += `<li><b class="num dot">●</b><span>${dots > 1 ? 'Noktaları koy ve içlerini doldur.' : 'Noktayı koy ve içini doldur.'}</span></li>`;
   $('#tips').innerHTML = html;
 }
@@ -367,14 +370,18 @@ function animatePaths(info, marks) {
 function currentText() {
   const L = S.lesson; if (!L) return '';
   if (S.step < 0) return L.intro + ' ' + PHRASES.introEnd;
-  if (S.step >= L.steps.length) return S.paper ? PHRASES.finalPaper : PHRASES.finalScreen;
+  if (S.step >= L.steps.length) return (S.paper ? PHRASES.finalPaper : PHRASES.finalScreen) + (L.extra ? ' ' + L.extra : '');
   return L.steps[S.step].say;
 }
 function stepSentences() {
-  const parts = splitSentences(currentText());
   const L = S.lesson;
-  if (L && S.step >= 0 && S.step < L.steps.length && (S.paper || S.step === 0))
-    parts.push(S.paper ? PHRASES.hintPaper : PHRASES.hintScreen);
+  const parts = S.praise ? [S.praise] : [];
+  parts.push(...splitSentences(currentText()));
+  if (L && S.step >= 0 && S.step < L.steps.length) {
+    if (S.paper && S.step === 0) parts.push(PHRASES.paperStart, PHRASES.paperSize);
+    // yeşil nokta ipucu sadece ilk adımlarda (sonra çocuk zaten biliyor)
+    if (S.paper ? S.step <= 1 : S.step === 0) parts.push(S.paper ? PHRASES.hintPaper : PHRASES.hintScreen);
+  }
   return parts;
 }
 function renderSayText() {
@@ -384,8 +391,19 @@ function renderSayText() {
   else if (S.step >= n) { small = 'Resmin bitti!'; big = S.paper ? 'İstersen boya kalemleriyle boya.' : 'Şimdi boyama zamanı!'; }
   else { small = `Adım ${S.step + 1} / ${n}`; big = L.steps[S.step].t; }
   $('#headline').innerHTML = `<small>${small}</small><span>${big}</span>`;
+  let hint = '';
+  if (S.paper && S.step === 0) hint = '✋ Kocaman çiz, avucun kadar! Kalemle hafif bastır.';
+  else if (S.step >= n && L.extra) hint = '✨ ' + L.extra;
+  $('#hintLine').hidden = !hint; $('#hintLine').textContent = hint;
+  applyDetails();
   $('#sayText').innerHTML = stepSentences().map((t, i) => `<span class="sent" data-i="${i}">${t}</span>`).join(' ');
 }
+S.details = store.get('details', false);
+function applyDetails() {
+  $('#details').hidden = !S.details;
+  $('#btnDetails').textContent = S.details ? '👪 Ayrıntıları gizle ▴' : '👪 Büyükler için ayrıntılar ▾';
+}
+$('#btnDetails').onclick = () => { S.details = !S.details; store.set('details', S.details); applyDetails(); };
 function speakStep() { speak(stepSentences().join(' '), { highlight: true }); }
 function setPaper(v) {
   S.paper = v;
@@ -410,9 +428,11 @@ function openLesson(L) {
   $('#lesson').classList.remove('at-intro');
   if (L) goStep(-1); else { guide.innerHTML = ''; stopSpeech(); $('#btnPaper').style.visibility = 'hidden'; }
 }
-function goStep(s) {
+function goStep(s, { praise = null } = {}) {
   const L = S.lesson; const n = L.steps.length;
   S.step = Math.max(-1, Math.min(n, s));
+  S.praise = praise;
+  if (praise) toast('⭐ ' + praise);
   // ilerleme noktaları
   let dots = '';
   for (let i = 0; i < n; i++) dots += `<i class="${i < S.step ? 'done' : i === S.step ? 'cur' : ''}"></i>`;
@@ -433,10 +453,13 @@ function goStep(s) {
 $('#btnNext').onclick = () => {
   const n = S.lesson.steps.length;
   if (S.step >= n) return celebrate();
-  goStep(S.step + 1);
+  const s = S.step + 1;
+  // her 3 adımda bir çabayı öven kısa bir cümle
+  const praise = s > 0 && s < n && s % 3 === 0 ? PHRASES.praise[(s / 3 - 1) % PHRASES.praise.length] : null;
+  goStep(s, { praise });
 };
 $('#btnPrev').onclick = () => goStep(S.step - 1);
-$('#btnReplay').onclick = () => { renderGuide(true); speakStep(); };
+$('#btnReplay').onclick = () => { S.praise = null; renderSayText(); renderGuide(true); speakStep(); };
 $('#btnHome').onclick = () => { renderHome(); show('home'); };
 
 $('#btnPaper').onclick = () => {
@@ -679,7 +702,7 @@ function celebrate() {
   const done = store.get('done', {}); done[S.lesson.id] = (done[S.lesson.id] || 0) + 1; store.set('done', done);
   $('#celebrate').classList.add('show');
   $('#btnCeleSave').hidden = S.paper; $('#btnCeleColor').hidden = S.paper; $('#btnCelePhoto').hidden = !S.paper;
-  $('#celeText').textContent = S.paper ? 'Defterindeki resminin fotoğrafını çekip galerine ekleyebilirsin!' : 'Harika bir resim yaptın!';
+  $('#celeText').textContent = S.paper ? 'Sonuna kadar dikkatle çizdin! Şimdi defterindeki resminin fotoğrafını çekebilirsin.' : 'Sonuna kadar dikkatle çizdin! Resmin tam senin gibi, çok özel.';
   speak(S.paper ? PHRASES.celePaper : PHRASES.celeScreen);
   confetti();
 }

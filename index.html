@@ -50,17 +50,21 @@
     <aside class="panel">
       <div class="guide-box" id="guideBox">
         <div class="progress" id="progress"></div>
-        <div class="headline" id="headline"></div>
+        <div class="bubble">
+          <div class="mascot">🦉</div>
+          <div class="headline" id="headline"></div>
+        </div>
+        <div class="hint-line" id="hintLine" hidden></div>
         <div class="voice-note" id="voiceNote" hidden>
           <button class="vn-close" id="btnVoiceNoteClose" aria-label="Kapat">✖</button>
           <b>🔇 Bu tablette Türkçe ses bulunamadı.</b> Yönergeleri birlikte okuyabilirsiniz.
           <small>Ses eklemek için: Android → Ayarlar › Metin okuma › Türkçe ses verisi. iPad → Ayarlar › Erişilebilirlik › Seslendirilen İçerik › Sesler › Türkçe.</small>
         </div>
-        <div class="bubble">
-          <div class="mascot">🦉</div>
+        <button class="details-btn" id="btnDetails">👪 Büyükler için ayrıntılar ▾</button>
+        <div class="details" id="details" hidden>
           <p id="sayText"></p>
+          <ul class="tips" id="tips"></ul>
         </div>
-        <ul class="tips" id="tips"></ul>
         <div class="mode-pick" id="modePick">
           <button class="mode-btn m-screen" id="btnModeScreen"><span>✏️</span>Ekranda çiz</button>
           <button class="mode-btn m-paper" id="btnModePaper"><span>📄</span>Deftere çiz</button>
@@ -120,7 +124,7 @@
   <div class="cele-card">
     <div class="stars">⭐⭐⭐</div>
     <h2>Aferin sana!</h2>
-    <p id="celeText">Harika bir resim yaptın!</p>
+    <p id="celeText">Sonuna kadar dikkatle çizdin!</p>
     <div class="cele-actions">
       <button class="pill big" id="btnCelePhoto">📷 Resminin fotoğrafını çek</button>
       <button class="pill big" id="btnCeleSave">💾 Galeriye kaydet</button>

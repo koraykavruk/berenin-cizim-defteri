@@ -31,7 +31,7 @@ function audioKey(text) {
 function allSentences(lessons) {
   const set = new Set();
   const add = (t) => splitSentences(t).forEach((s) => set.add(s));
-  lessons.forEach((L) => { add(L.intro + ' ' + PHRASES.introEnd); L.steps.forEach((st) => add(st.say)); if (L.extra) add(L.extra); });
+  lessons.forEach((L) => { add(L.intro + ' ' + PHRASES.introEnd); L.steps.forEach((st) => { add(st.say); if (st.dots) add(st.dots.say); }); if (L.extra) add(L.extra); });
   Object.keys(PHRASES).filter((k) => k !== 'introEnd').forEach((k) => [].concat(PHRASES[k]).forEach(add));
   return [...set];
 }

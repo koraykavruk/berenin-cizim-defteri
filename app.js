@@ -124,6 +124,7 @@ function speak(text, { highlight = false } = {}) {
     if (tok !== speechToken) return;
     if (i >= parts.length) { talk(false); if (highlight) highlightSentence(-1); return; }
     if (highlight) highlightSentence(i);
+    if (highlight && S.onSentence) S.onSentence(i);
     const t = parts[i], key = audioKey(t);
     if (!audioReady || !AUDIO.has(key)) { tts(t); return; }
     let failed = false;
@@ -201,6 +202,8 @@ function renderGuide(animate = true) {
   if (S.step >= n) { pathsOf(L).forEach((p) => add(p, 'final')); return; }
 
   pathsOf(L, S.step - 1).forEach((p) => add(p, 'past'));
+  const dotsDef = L.steps[S.step].dots;
+  if (inDots()) { renderDotsPhase(dotsDef); return; }
   // Mevcut adım: çok parçalı yolları (M ... M ...) tek tek canlandırmak için böl
   const cur = [];
   L.steps[S.step].p.forEach((raw) => {
@@ -217,6 +220,7 @@ function renderGuide(animate = true) {
               : { x1: b.x, y1: b.y, x2: b.x + b.width, y2: b.y + b.height };
   });
   info.box = box;
+  if (dotsDef) guide.appendChild(dotMarks(dotsDef.pts, false).g); // noktalar yerinde kalsın
   const marks = document.createElementNS(SVGNS, 'g');
   guide.appendChild(marks);
   const numbered = info.filter((s) => !s.hasFill && !s.tiny).length <= 4;
@@ -224,6 +228,44 @@ function renderGuide(animate = true) {
   renderTips(info, numbered);
   if (animate) animatePaths(info, marks);
   else info.forEach((s) => s.arrows && (s.arrows.style.opacity = 1));
+}
+
+/* "Önce noktaları koy" aşaması: noktalar baykuş anlattıkça tek tek belirir */
+function dotMarks(pts, hidden) {
+  const g = document.createElementNS(SVGNS, 'g');
+  const els = pts.map((d) => {
+    const [x, y] = d.p;
+    const off = { up: [0, -20], down: [0, 28], left: [-14, 5], right: [14, 5] }[d.lp || 'down'];
+    const anchor = d.lp === 'left' ? 'end' : d.lp === 'right' ? 'start' : 'middle';
+    const m = document.createElementNS(SVGNS, 'g');
+    m.setAttribute('transform', `translate(${x} ${y})`);
+    m.innerHTML =
+      (hidden ? `<circle r="9" fill="${ACCENT}" opacity=".4"><animate attributeName="r" values="8;17;8" dur="1.4s" repeatCount="indefinite"/>` +
+        `<animate attributeName="opacity" values=".5;0;.5" dur="1.4s" repeatCount="indefinite"/></circle>` : '') +
+      `<circle r="${hidden ? 7.5 : 6}" fill="#2F2E35" stroke="#fff" stroke-width="2"/>` +
+      (d.n ? `<text x="${off[0]}" y="${off[1]}" text-anchor="${anchor}" font-size="15" font-weight="800" fill="${hidden ? '#C2410C' : '#8A8890'}"
+        stroke="#fff" stroke-width="4" paint-order="stroke" font-family="system-ui,sans-serif">${d.n}</text>` : '');
+    if (hidden) { m.style.opacity = 0; m.style.transition = 'opacity .35s'; }
+    g.appendChild(m);
+    return m;
+  });
+  return { g, els };
+}
+function renderDotsPhase(def) {
+  $('#tips').innerHTML = def.pts.map((d, i) => `<li><b class="num">${i + 1}</b><span>${d.n ? d.n[0].toUpperCase() + d.n.slice(1) + ' noktası' : 'Nokta'}</span></li>`).join('');
+  const { g, els } = dotMarks(def.pts, true);
+  guide.appendChild(g);
+  const token = animToken;
+  const show = (k) => els.slice(0, k).forEach((el) => (el.style.opacity = 1));
+  // anlatımdaki hangi cümlede hangi nokta belirsin
+  const offset = S.praise ? 1 : 0;
+  S.onSentence = (i) => {
+    if (token !== animToken) return;
+    const si = i - offset;
+    show(def.pts.filter((d) => (d.at ?? 0) <= si).length);
+  };
+  // ses kapalıysa noktaları sırayla göster
+  if (!S.sound) els.forEach((el, k) => setTimeout(() => { if (token === animToken) el.style.opacity = 1; }, 400 + k * 700));
 }
 
 /* Bir çizginin başlangıcı, yönü ve şekli */
@@ -265,7 +307,9 @@ function drawStartMarks(info, g, numbered) {
     // yön okları (çizgi çizildikten sonra belirir)
     const ag = document.createElementNS(SVGNS, 'g');
     ag.style.opacity = 0; ag.style.transition = 'opacity .35s';
-    const fr = s.len < 70 ? [0.62] : s.len < 260 ? [0.5] : s.closed ? [0.25, 0.5, 0.75] : [0.36, 0.7];
+    let fr = s.len < 70 ? [0.62] : s.len < 260 ? [0.5] : s.closed ? [0.25, 0.5, 0.75] : [0.36, 0.7];
+    // noktalı adımlarda oklar noktaların üstüne değil, arasına gelsin
+    if (S.lesson?.steps[S.step]?.dots) fr = fr.map((f) => Math.min(0.92, f + 0.12));
     fr.forEach((f) => {
       const L1 = s.len * f;
       const p1 = s.el.getPointAtLength(Math.max(0, L1 - 3)), p2 = s.el.getPointAtLength(Math.min(s.len, L1 + 3));
@@ -375,14 +419,21 @@ function currentText() {
   const L = S.lesson; if (!L) return '';
   if (S.step < 0) return L.intro + ' ' + PHRASES.introEnd;
   if (S.step >= L.steps.length) return (S.paper ? PHRASES.finalPaper : PHRASES.finalScreen) + (L.extra ? ' ' + L.extra : '');
-  return L.steps[S.step].say;
+  const st = L.steps[S.step];
+  return inDots() ? st.dots.say : st.say;
+}
+// Bu adımın "önce noktaları koy" aşamasında mıyız?
+function inDots() {
+  const L = S.lesson;
+  return !!(L && S.step >= 0 && S.step < L.steps.length && L.steps[S.step].dots && S.phase === 'dots');
 }
 function stepSentences() {
   const L = S.lesson;
   const parts = S.praise ? [S.praise] : [];
   parts.push(...splitSentences(currentText()));
   if (L && S.step >= 0 && S.step < L.steps.length) {
-    if (S.paper && S.step === 0) parts.push(PHRASES.paperStart, PHRASES.paperSize);
+    if (inDots()) { if (S.paper && S.step === 0) parts.push(PHRASES.paperStart); return parts; }
+    if (S.paper && S.step === 0 && !L.steps[0].dots) parts.push(PHRASES.paperStart, PHRASES.paperSize);
     // yeşil nokta ipucu sadece ilk adımlarda (sonra çocuk zaten biliyor)
     if (S.paper ? S.step <= 1 : S.step === 0) parts.push(S.paper ? PHRASES.hintPaper : PHRASES.hintScreen);
   }
@@ -393,10 +444,12 @@ function renderSayText() {
   let small, big;
   if (S.step < 0) { small = 'Bugün çiziyoruz'; big = L.name; }
   else if (S.step >= n) { small = 'Resmin bitti!'; big = S.paper ? 'İstersen boya kalemleriyle boya.' : 'Şimdi boyama zamanı!'; }
+  else if (inDots()) { small = `Adım ${S.step + 1} / ${n} · Önce noktalar`; big = L.steps[S.step].dots.t; }
   else { small = `Adım ${S.step + 1} / ${n}`; big = L.steps[S.step].t; }
   $('#headline').innerHTML = `<small>${small}</small><span>${big}</span>`;
   let hint = '';
-  if (S.paper && S.step === 0) hint = '✋ Kocaman çiz, avucun kadar! Kalemle hafif bastır.';
+  if (S.paper && S.step === 0) hint = inDots() ? '✋ Noktaları birbirinden uzak koy, kalemle hafif bastır.'
+    : L.steps[0].dots ? '✋ Kalemle hafif bastır, noktaların üstünden geç.' : '✋ Kocaman çiz, avucun kadar! Kalemle hafif bastır.';
   else if (S.step >= n && L.extra) hint = '✨ ' + L.extra;
   $('#hintLine').hidden = !hint; $('#hintLine').textContent = hint;
   applyDetails();
@@ -432,9 +485,11 @@ function openLesson(L) {
   $('#lesson').classList.remove('at-intro');
   if (L) goStep(-1); else { guide.innerHTML = ''; stopSpeech(); $('#btnPaper').style.visibility = 'hidden'; }
 }
-function goStep(s, { praise = null } = {}) {
+function goStep(s, { praise = null, phase = null } = {}) {
   const L = S.lesson; const n = L.steps.length;
   S.step = Math.max(-1, Math.min(n, s));
+  S.phase = phase || (L.steps[S.step]?.dots ? 'dots' : 'draw');
+  S.onSentence = null;
   S.praise = praise;
   if (praise) toast('⭐ ' + praise);
   // ilerleme noktaları
@@ -448,7 +503,7 @@ function goStep(s, { praise = null } = {}) {
   $('.nav').hidden = S.step < 0;
   $('#btnPaper').style.visibility = S.step < 0 ? 'hidden' : '';
   const nb = $('#btnNext');
-  nb.textContent = S.step < 0 ? 'Başla ▶' : S.step === n - 1 ? 'Bitti ▶' : S.step >= n ? '🎉 Bitir' : 'İleri ▶';
+  nb.textContent = S.step < 0 ? 'Başla ▶' : inDots() ? (S.paper ? 'Koydum ▶' : 'Tamam ▶') : S.step === n - 1 ? 'Bitti ▶' : S.step >= n ? '🎉 Bitir' : 'İleri ▶';
   nb.classList.toggle('pulse', S.step < 0 || S.step >= n);
   if (S.step >= n && !S.paper) selectTool('bucket');
   renderGuide(true);
@@ -457,19 +512,24 @@ function goStep(s, { praise = null } = {}) {
 $('#btnNext').onclick = () => {
   const n = S.lesson.steps.length;
   if (S.step >= n) return celebrate();
+  if (inDots()) return goStep(S.step, { phase: 'draw' });
   const s = S.step + 1;
   // her 3 adımda bir çabayı öven kısa bir cümle
   const praise = s > 0 && s < n && s % 3 === 0 ? PHRASES.praise[(s / 3 - 1) % PHRASES.praise.length] : null;
   goStep(s, { praise });
 };
-$('#btnPrev').onclick = () => goStep(S.step - 1);
-$('#btnReplay').onclick = () => { S.praise = null; renderSayText(); renderGuide(true); speakStep(); };
+$('#btnPrev').onclick = () => {
+  const L = S.lesson;
+  if (S.step >= 0 && S.step < L.steps.length && L.steps[S.step].dots && S.phase === 'draw') return goStep(S.step, { phase: 'dots' });
+  goStep(S.step - 1, { phase: 'draw' });
+};
+$('#btnReplay').onclick = () => { S.praise = null; S.onSentence = null; renderSayText(); renderGuide(true); speakStep(); };
 $('#btnHome').onclick = () => { renderHome(); show('home'); };
 
 $('#btnPaper').onclick = () => {
   setPaper(!S.paper);
   toast(S.paper ? '📄 Deftere çizim: ekrandaki çizgiyi defterine çiz!' : '✏️ Ekranda çizim');
-  if (S.lesson) goStep(S.step);
+  if (S.lesson) goStep(S.step, { phase: S.phase });
 };
 $('#btnModeScreen').onclick = () => { setPaper(false); goStep(0); };
 $('#btnModePaper').onclick = () => { setPaper(true); goStep(0); };

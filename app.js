@@ -15,7 +15,7 @@ const store = {
 };
 
 const S = {
-  lesson: null, step: -1, tool: 'pen', color: COLORS[0], size: 6,
+  lesson: null, step: -1, tool: 'pencil', color: COLORS[0], size: 6,
   sound: store.get('sound', true), paper: false, guideOn: true,
 };
 
@@ -35,7 +35,7 @@ function pathsOf(lesson, upto = Infinity) {
 function thumbSVG(lesson) {
   const inner = pathsOf(lesson).map((p) =>
     `<path d="${p.d}" ${p.fill ? `fill="${p.fill}"` : ''}/>`).join('');
-  return `<svg viewBox="0 0 400 400"><g fill="none" stroke="#2B2340" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">${inner}</g></svg>`;
+  return `<svg viewBox="0 0 400 400"><g fill="none" stroke="#3F3E45" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" filter="url(#pencilSoft)">${inner}</g></svg>`;
 }
 function renderHome() {
   const done = store.get('done', {});
@@ -173,10 +173,10 @@ function mkPath(p, cls) {
   return el;
 }
 const STYLE = {
-  preview: { stroke: '#4a4366', w: 4.5, fill: '#4a4366' },
-  past:    { stroke: '#B9B3C9', w: 4, fill: '#B9B3C9' },
+  preview: { stroke: '#46454C', w: 4.5, fill: '#46454C' },
+  past:    { stroke: '#A9A7B0', w: 4, fill: '#A9A7B0' },
   cur:     { stroke: ACCENT, w: 6, fill: ACCENT },
-  final:   { stroke: '#57506e', w: 4, fill: '#57506e' },
+  final:   { stroke: '#55545B', w: 4, fill: '#55545B' },
 };
 function styled(el, kind, p) {
   const st = STYLE[kind];
@@ -190,7 +190,11 @@ function renderGuide(animate = true) {
   guide.style.opacity = S.guideOn ? 1 : 0;
   const L = S.lesson; if (!L) return;
   const n = L.steps.length;
-  const add = (p, kind) => { const el = mkPath(p, kind); styled(el, kind, p); guide.appendChild(el); return el; };
+  const groups = {};
+  const groupOf = (kind) => groups[kind] || (groups[kind] = (() => {
+    const g = document.createElementNS(SVGNS, 'g'); g.setAttribute('filter', kind === 'cur' ? 'url(#pencilSoft)' : 'url(#pencil)'); guide.appendChild(g); return g;
+  })());
+  const add = (p, kind) => { const el = mkPath(p, kind); styled(el, kind, p); groupOf(kind).appendChild(el); return el; };
 
   $('#tips').innerHTML = '';
   if (S.step < 0) { pathsOf(L).forEach((p) => add(p, 'preview')); return; }
@@ -331,7 +335,7 @@ function animatePaths(info, marks) {
     return s;
   });
   const pen = document.createElementNS(SVGNS, 'g');
-  pen.innerHTML = `<circle r="11" fill="${ACCENT}" opacity=".25"/><circle r="6" fill="${ACCENT}" stroke="#fff" stroke-width="2.5"/>`;
+  pen.innerHTML = `<circle r="9" fill="${ACCENT}" opacity=".3"/><text x="-2" y="2" font-size="26" style="user-select:none">✏️</text>`;
   guide.appendChild(pen);
   pen.setAttribute('transform', `translate(${items[0]?.start.x || 0} ${items[0]?.start.y || 0})`);
   let i = 0;
@@ -424,7 +428,7 @@ function openLesson(L) {
   show('lesson');
   layout();
   clearAll(false);
-  selectTool('pen');
+  selectTool('pencil');
   $('#lesson').classList.remove('at-intro');
   if (L) goStep(-1); else { guide.innerHTML = ''; stopSpeech(); $('#btnPaper').style.visibility = 'hidden'; }
 }
@@ -479,16 +483,16 @@ $('#btnGuideToggle').onclick = () => {
 $('#colors').innerHTML = COLORS.map((c) => `<button class="color" data-c="${c}" style="background:${c}" aria-label="renk"></button>`).join('');
 function selectColor(c) {
   S.color = c; $$('.color').forEach((b) => b.classList.toggle('active', b.dataset.c === c));
-  if (S.tool === 'eraser') selectTool('pen');
+  if (S.tool === 'eraser' || S.tool === 'pencil') selectTool('pen');
 }
 $('#colors').addEventListener('click', (e) => { const b = e.target.closest('.color'); if (b) selectColor(b.dataset.c); });
 function selectTool(t) { S.tool = t; $$('[data-tool]').forEach((b) => b.classList.toggle('active', b.dataset.tool === t)); }
 $$('[data-tool]').forEach((b) => (b.onclick = () => selectTool(b.dataset.tool)));
 $$('[data-size]').forEach((b) => (b.onclick = () => {
   S.size = +b.dataset.size; $$('[data-size]').forEach((x) => x.classList.toggle('active', x === b));
-  if (S.tool === 'bucket') selectTool('pen');
+  if (S.tool === 'bucket') selectTool('pencil');
 }));
-selectColor(COLORS[0]);
+selectColor(COLORS[0]); selectTool('pencil');
 
 /* ---------------- Geri al ---------------- */
 const undoStack = [];
@@ -518,11 +522,28 @@ function toCanvas(e) {
   const r = ink.getBoundingClientRect();
   return { x: (e.clientX - r.left) * (ink.width / r.width), y: (e.clientY - r.top) * (ink.height / r.height) };
 }
+// Kurşun kalem: kâğıda sabit, grenli grafit deseni. Pikseller ya tam ya boş olduğu için
+// üst üste çizince koyulaşıp düzleşmez, doku kalır.
+let graphite = null;
+function graphitePattern(ctx) {
+  if (graphite) return graphite;
+  const c = document.createElement('canvas'); c.width = c.height = 96;
+  const x = c.getContext('2d'); const im = x.createImageData(96, 96);
+  for (let i = 0; i < 96 * 96; i++) {
+    const j = i * 4, v = 52 + Math.random() * 46;
+    im.data[j] = v; im.data[j + 1] = v; im.data[j + 2] = v + 6;
+    im.data[j + 3] = Math.random() < 0.2 ? 0 : 255;
+  }
+  x.putImageData(im, 0, 0);
+  graphite = ctx.createPattern(c, 'repeat');
+  return graphite;
+}
 function strokeSeg(ctx, a, ctrl, b, erase) {
   ctx.save();
   ctx.globalCompositeOperation = erase ? 'destination-out' : 'source-over';
-  ctx.strokeStyle = S.color; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  ctx.lineWidth = (erase ? S.size * 2.2 : S.size) * unit();
+  const pencil = !erase && S.tool === 'pencil';
+  ctx.strokeStyle = pencil ? graphitePattern(ctx) : S.color; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.lineWidth = (erase ? S.size * 2.2 : pencil ? Math.max(2.5, S.size * 0.7) : S.size) * unit();
   ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.quadraticCurveTo(ctrl.x, ctrl.y, b.x, b.y); ctx.stroke();
   ctx.restore();
 }
@@ -543,7 +564,7 @@ ink.addEventListener('pointerdown', (e) => {
   const p = toCanvas(e);
   if (S.tool === 'bucket') { bucketFill(p); return; }
   pushUndo(S.tool === 'eraser' ? ['ink', 'fill'] : ['ink']);
-  ink.setPointerCapture(e.pointerId);
+  try { ink.setPointerCapture(e.pointerId); } catch {}
   active = { id: e.pointerId, last: p, mid: p };
   drawTo({ x: p.x + 0.01, y: p.y + 0.01 }); // tek dokunuşta nokta
 });
@@ -567,9 +588,10 @@ function visibleGuidePaths() {
   const L = S.lesson; if (!L || !S.guideOn || S.paper) return [];
   return pathsOf(L, S.step < 0 ? Infinity : S.step);
 }
-function guideSVGString(paths, color, w, px) {
+function guideSVGString(paths, color, w, px, pencil = false) {
   const inner = paths.map((p) => `<path d="${p.d}" ${p.fill ? `fill="${color}"` : ''}/>`).join('');
-  return `<svg xmlns="${SVGNS}" viewBox="0 0 400 400" width="${px}" height="${px}"><g fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${inner}</g></svg>`;
+  const defs = pencil ? `<defs>${document.getElementById('pencil').outerHTML}</defs>` : '';
+  return `<svg xmlns="${SVGNS}" viewBox="0 0 400 400" width="${px}" height="${px}">${defs}<g fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${pencil ? ' filter="url(#pencil)"' : ''}>${inner}</g></svg>`;
 }
 function svgToImage(str) {
   return new Promise((res, rej) => {
@@ -601,6 +623,12 @@ async function bucketFill(p) {
   const gd = await guideAlpha(w);
   const wall = new Uint8Array(N);
   for (let i = 0; i < N; i++) if (inkD[i * 4 + 3] > 90 || (gd && gd[i * 4 + 3] > 90)) wall[i] = 1;
+  // kurşun kalemin grenli boşluklarından boya sızmasın: duvarları 1 piksel kalınlaştır
+  for (let k = 0; k < 2; k++) {
+    const grow = [];
+    for (let i = w; i < N - w; i++) if (!wall[i] && (wall[i - 1] + wall[i + 1] + wall[i - w] + wall[i + w]) >= 2) grow.push(i);
+    for (const i of grow) wall[i] = 1;
+  }
   let start = y0 * w + x0;
   if (wall[start]) return;
   // tarama çizgisi dolgu
@@ -660,7 +688,7 @@ async function saveDrawing() {
   cx.fillStyle = '#fff'; cx.fillRect(0, 0, px, px);
   cx.drawImage(fill, 0, 0, px, px);
   const paths = visibleGuidePaths();
-  if (paths.length) cx.drawImage(await svgToImage(guideSVGString(paths, '#57506e', 4, px)), 0, 0, px, px);
+  if (paths.length) cx.drawImage(await svgToImage(guideSVGString(paths, '#55545B', 4, px, true)), 0, 0, px, px);
   cx.drawImage(ink, 0, 0, px, px);
   const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.88));
   await dbDo('readwrite', (st) => st.add({ blob, name: S.lesson ? S.lesson.name : 'Serbest', date: Date.now() }));

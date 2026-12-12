@@ -15,6 +15,19 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="pencil" x="-3%" y="-3%" width="106%" height="106%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="3" result="n"/>
+  <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G" result="w"/>
+  <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="9" result="g"/>
+  <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1.1 0 0 0 1.35" result="ga"/>
+  <feComposite in="w" in2="ga" operator="in"/>
+</filter><filter id="pencilSoft" x="-3%" y="-3%" width="106%" height="106%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="3" result="n"/>
+  <feDisplacementMap in="SourceGraphic" in2="n" scale="2" xChannelSelector="R" yChannelSelector="G" result="w"/>
+  <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="9" result="g"/>
+  <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.6 0 0 0 1.2" result="ga"/>
+  <feComposite in="w" in2="ga" operator="in"/>
+</filter></defs></svg>
 
 <!-- ANA SAYFA -->
 <section id="home" class="screen active">
@@ -78,7 +91,8 @@
 
       <div class="tools" id="tools">
         <div class="tool-row">
-          <button class="tool active" data-tool="pen" aria-label="Kalem">✏️</button>
+          <button class="tool active" data-tool="pencil" aria-label="Kurşun kalem">✏️</button>
+          <button class="tool" data-tool="pen" aria-label="Boya kalemi">🖍️</button>
           <button class="tool" data-tool="bucket" aria-label="Boya kovası">🪣</button>
           <button class="tool" data-tool="eraser" aria-label="Silgi">🧽</button>
           <span class="sep"></span>

@@ -1,5 +1,5 @@
 // Beren'in Çizim Defteri — çevrimdışı önbellek
-const CACHE = 'beren-defter-v9';
+const CACHE = 'beren-defter-v10';
 const AUDIO_CACHE = 'beren-audio-v1';
 const FILES = ['./', './index.html', './styles.css', './app.js', './lessons.js', './phrases.js', './manifest.webmanifest',
   './audio/index.json', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
